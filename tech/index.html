@@ -253,6 +253,17 @@ h1,h2,h3{font-family:var(--titulo); font-weight:600; margin:0; line-height:1.15;
 #semVideos{
   margin:10px 0 0; font-size:.92rem; color:var(--tinta-suave); text-align:center;
 }
+.aviso-demo{
+  margin:-4px 0 4px; font-size:.86rem; color:var(--tinta-suave); max-width:62ch;
+}
+/* a etiquetinha no canto do print, para ninguém confundir
+   vídeo de demonstração com campanha de cliente */
+.demo{
+  position:absolute; left:6px; top:6px; z-index:1; padding:1px 8px;
+  background:var(--papel); border:var(--borda-p); border-radius:999px;
+  font-family:var(--titulo); font-weight:600; font-size:.64rem;
+  letter-spacing:.08em; text-transform:uppercase; color:var(--tinta);
+}
 
 /* =========================================================
    OS APPS, COMO BILHETINHOS COLADOS
@@ -359,6 +370,9 @@ h1,h2,h3{font-family:var(--titulo); font-weight:600; margin:0; line-height:1.15;
   <!-- ---------- os vídeos, pendurados no varal ---------- -->
   <section class="secao" id="blocoVideos">
     <span class="rotulo" data-t="rot_videos">Meus vídeos para apps</span>
+    <!-- Esta linha só aparece quando tem vídeo de demonstração na
+         lista, quer dizer, quando algum título começa com "Demo". -->
+    <p class="aviso-demo" id="avisoDemo" hidden data-t="aviso_demo"></p>
     <div class="varal">
       <div class="grade-videos" id="gradeVideos"></div>
     </div>
@@ -431,6 +445,7 @@ const PALAVRAS = {
     rot_apps:"Apps com que eu trabalho",
     rot_contato:"Contato",
     sem_videos:"Os vídeos entram aqui assim que eu subir.",
+    aviso_demo:"Os marcados como demo são vídeos de demonstração: o formato e a reação são meus, o aplicativo que aparece na tela é só exemplo.",
     whats_t:"Falar comigo no WhatsApp",
     whats_s:"Respondo no mesmo dia",
     mail_t:"Me mandar um e-mail",
@@ -446,6 +461,7 @@ const PALAVRAS = {
     rot_apps:"Apps I work with",
     rot_contato:"Get in touch",
     sem_videos:"The videos go up here as soon as I upload them.",
+    aviso_demo:"The ones marked demo are spec videos: the format and the reaction are mine, the app on screen is only an example.",
     whats_t:"Message me on WhatsApp",
     whats_s:"I reply the same day",
     mail_t:"Send me an email",
@@ -513,9 +529,16 @@ function printsDoYoutube(codigo){
     .map(nome => "https://i.ytimg.com/vi/" + codigo + "/" + nome);
 }
 
+/* Vídeo de demonstração é o que você gravou para mostrar o
+   formato, com um app de exemplo na tela. Para marcar um assim,
+   basta começar o título com "Demo" lá no painel. */
+const INICIO_DEMO = /^demo\s*[·\-:]?\s*/i;
+
 function mostrarVideos(){
   const grade = pegar("#gradeVideos");
   pegar("#semVideos").hidden = VIDEOS.length > 0;
+  pegar("#avisoDemo").hidden = !VIDEOS.some(v => INICIO_DEMO.test(String(v.titulo || "").trim()));
+
   grade.innerHTML = VIDEOS.map(v => {
     const codigo = codigoDoYoutube(v.link);
     const fila = v.capa ? [v.capa] : (codigo ? printsDoYoutube(codigo) : []);
@@ -524,9 +547,14 @@ function mostrarVideos(){
       : '<span class="vazio">vídeo 9:16</span>';
     const views = (v.views || "").trim()
       ? '<span class="views">' + seguro(v.views) + '</span>' : "";
-    const titulo = (v.titulo || "").trim()
-      ? '<b>' + seguro(v.titulo) + '</b>' : "";
-    const miolo = '<div class="capa">' + capa + '<span class="play" aria-hidden="true"></span></div>' +
+
+    const escrito = String(v.titulo || "").trim();
+    const ehDemo = INICIO_DEMO.test(escrito);
+    const selo = ehDemo ? '<span class="demo">demo</span>' : "";
+    const limpo = escrito.replace(INICIO_DEMO, "");
+    const titulo = limpo ? '<b>' + seguro(limpo) + '</b>' : "";
+
+    const miolo = '<div class="capa">' + capa + selo + '<span class="play" aria-hidden="true"></span></div>' +
       (titulo || views ? '<div class="video-info">' + titulo + views + '</div>' : "");
     return v.link
       ? '<a class="video" href="' + seguro(v.link) + '" target="_blank" rel="noopener" data-clique="Tech video">' + miolo + '</a>'
