@@ -86,7 +86,8 @@ const ICONE = {
   prospeccao:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3.5 6.5 12 13l8.5-6.5"/></svg>',
   midiakit:  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3h10l4 4v14a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1Z"/><path d="M14 3v5h5M8 13h8M8 17h5"/></svg>',
   aviao:     '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 3 10.5 13.5M21 3l-6.5 18-4-8-8-4L21 3Z"/></svg>',
-  zap:       '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 0 1-11.9 7L4 20l1.1-4A8 8 0 1 1 20 12Z"/></svg>'
+  zap:       '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 0 1-11.9 7L4 20l1.1-4A8 8 0 1 1 20 12Z"/></svg>',
+  tech:      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M10.5 5.5h3M12 18.3h.01"/></svg>'
 };
 
 /* ------------------------------------------------------------
@@ -98,6 +99,7 @@ const ABAS = [
   { id:"cupons",     grupo:"meu site",     nome:"Cupons",     sub:"Seus cupons e links de afiliada, prontos para enviar." },
   { id:"prospeccao", grupo:"meu site",     nome:"Prospecção", sub:"Mandar a sua apresentação para várias marcas de uma vez." },
   { id:"midiakit",   grupo:"meu site",     nome:"Mídia kit",  sub:"Como ele está hoje, pronto para mandar para a marca." },
+  { id:"tech",       grupo:"meu site",     nome:"Portfólio Tech", sub:"A página curta de aplicativos, em português e em inglês." },
   { id:"campanhas",  grupo:"meu site",     nome:"Campanhas",  sub:"Trabalhos, valores e prazos." },
   { id:"conteudo",   grupo:"minha rotina", nome:"Conteúdo Shop",   sub:"A sua semana de postagens no TikTok Shop, no Insta shop, na Shopee e no Blow Up." },
   { id:"calendario", grupo:"minha rotina", nome:"Calendário", sub:"O mês inteiro de gravar, editar e postar." },
@@ -312,7 +314,8 @@ async function apagarLinha(tabela, id){
 async function carregarTudo(){
   estado.faltando = [];
   estado.sessaoExpirou = false;
-  const [videos, marcas, calendario, campanhas, marcados, visitas, cupons, conteudos, envios, optout, cabelo, links, treinos] = await Promise.all([
+  const [videos, marcas, calendario, campanhas, marcados, visitas, cupons, conteudos, envios, optout, cabelo, links, treinos,
+         techApps, techVideos, techTextos] = await Promise.all([
     lerTabela("videos", "ordem", true),
     lerTabela("marcas", "criado_em", false),
     lerTabela("calendario", "data", true),
@@ -325,8 +328,14 @@ async function carregarTudo(){
     lerTabela("email_optout", "criado_em", false),
     lerTabela("cabelo", "data", false),
     lerTabela("links", "ordem", true),
-    lerTabela("treinos", "data", false)
+    lerTabela("treinos", "data", false),
+    lerTabela("tech_apps", "ordem", true),
+    lerTabela("tech_videos", "ordem", true),
+    lerTabela("tech_textos", "chave", true)
   ]);
+  estado.dados.tech_apps = techApps;
+  estado.dados.tech_videos = techVideos;
+  estado.dados.tech_textos = techTextos;
   estado.dados.treinos = treinos;
   estado.dados.links = links;
   estado.dados.cabelo = cabelo;
@@ -439,6 +448,7 @@ function desenhar(){
   if(estado.aba === "cupons")     desenharCupons();
   if(estado.aba === "prospeccao") desenharProspeccao();
   if(estado.aba === "midiakit")   desenharMidiaKit();
+  if(estado.aba === "tech")       desenharTech();
   if(estado.aba === "conteudo")   desenharConteudo();
   if(estado.aba === "treino")     desenharTreino();
   if(estado.aba === "calendario") desenharAgenda();
@@ -624,6 +634,346 @@ function formularioLink(link){
     if(!linha.url){ recado("O endereço é obrigatório.", true); return; }
     if(await gravar("links", linha, l.id)){
       fecharJanela(); recado("Link salvo."); await carregarTudo(); desenhar();
+    }
+  });
+}
+
+/* ============================================================
+   PORTFÓLIO TECH  ·  a página emycracco.com.br/tech
+
+   É a página curta que você manda para empresa de aplicativo.
+   Aqui você mexe em três coisas:
+
+     1. os textos da página, nos dois idiomas
+     2. os vídeos que aparecem lá
+     3. os aplicativos para os quais você já gravou
+
+   Se a página estiver sem alguma coisa, é porque ainda não
+   foi cadastrada aqui. O bloco de views só nasce quando você
+   preencher o número.
+   ============================================================ */
+const CAMINHO_TECH = "/tech/";
+
+/* Os textos da página, na ordem em que aparecem nela.
+   "linhas" é a altura da caixinha de escrever. */
+const TEXTOS_TECH = [
+  { chave:"chamada",      nome:"Frase do topo",        dica:"A frase grande embaixo do seu nome.", linhas:2 },
+  { chave:"sobre",        nome:"Sobre mim",            dica:"Um parágrafo. Fale do que você faz pelo app, não da sua vida.", linhas:6 },
+  { chave:"total_numero", nome:"Total de views",       dica:"Só o número, curto: 20M. Deixe vazio enquanto não tiver, que o bloco nem aparece.", linhas:1 },
+  { chave:"total_views",  nome:"Frase embaixo do total", dica:"Aparece junto com o número acima.", linhas:2 },
+  { chave:"convite",      nome:"Convite do contato",   dica:"A frase antes dos botões de WhatsApp e e-mail.", linhas:2 }
+];
+
+function textoTech(chave){
+  return (estado.dados.tech_textos || []).find(t => t.chave === chave) || { chave, valor_pt:"", valor_en:"" };
+}
+
+/* A tabela de textos usa "chave" no lugar de "id", por isso
+   ela não passa pelo gravar() comum. */
+async function gravarTextoTech(linha){
+  if(!window.sb){ recado("Sem conexão com o banco.", true); return false; }
+  try{
+    const { error } = await window.sb.from("tech_textos").upsert(linha, { onConflict:"chave" });
+    if(error){ recado("Não consegui salvar: " + error.message, true); return false; }
+    return true;
+  }catch(e){
+    recado("Não consegui salvar agora.", true);
+    return false;
+  }
+}
+
+/* Sobe ou desce um item, trocando o número de ordem com o vizinho. */
+async function moverItemTech(tabela, id, passo){
+  const lista = (estado.dados[tabela] || []).slice()
+    .sort((a,b) => numero(a.ordem) - numero(b.ordem));
+  const onde = lista.findIndex(x => String(x.id) === String(id));
+  const vizinho = onde + passo;
+  if(onde < 0 || vizinho < 0 || vizinho >= lista.length) return;
+
+  const a = lista[onde], b = lista[vizinho];
+  const ok1 = await gravar(tabela, { ordem: numero(b.ordem) }, a.id);
+  const ok2 = await gravar(tabela, { ordem: numero(a.ordem) }, b.id);
+  if(ok1 && ok2){ await carregarTudo(); desenhar(); }
+}
+
+function desenharTech(){
+  const apps   = (estado.dados.tech_apps   || []).slice().sort((a,b) => numero(a.ordem) - numero(b.ordem));
+  const videos = (estado.dados.tech_videos || []).slice().sort((a,b) => numero(a.ordem) - numero(b.ordem));
+  const link = window.location.origin + CAMINHO_TECH;
+
+  pegar("#acoesTopo").innerHTML = `
+    <button class="btn btn-simples" id="copiarLinkTech">${ICONE.copiar} Copiar o link</button>
+    <button class="btn btn-principal" id="novoVideoTech">${ICONE.mais} Novo vídeo</button>`;
+
+  pegar("#area").innerHTML = `
+    <div class="faixa-numeros tres">
+      <div class="numero"><b>${videos.filter(v => v.visivel !== false).length}</b><small>vídeos na página</small></div>
+      <div class="numero"><b>${apps.filter(a => a.visivel !== false).length}</b><small>apps na página</small></div>
+      <div class="numero"><b>${textoTech("total_numero").valor_pt || "—"}</b><small>views somadas</small></div>
+    </div>
+
+    <section class="cartao">
+      <div class="cartao-topo">
+        <h2>O endereço</h2>
+        <div class="grupo-filtro">
+          <a class="btn btn-simples" href="${CAMINHO_TECH}?t=${Date.now()}" target="_blank" rel="noopener">${ICONE.link} Abrir em outra aba</a>
+        </div>
+      </div>
+      <div class="cartao-corpo">
+        <p class="recado">É este o endereço que você manda quando pedirem o seu portfólio tech:
+          <b>${seguro(link)}</b><br>
+          A página abre no idioma de quem está vendo, e tem um botão PT/EN no topo.</p>
+      </div>
+    </section>
+
+    <section class="cartao">
+      <div class="cartao-topo"><h2>Os textos da página</h2></div>
+      <div class="cartao-corpo">
+        <div class="grid-links">
+          ${TEXTOS_TECH.map(t => {
+            const linha = textoTech(t.chave);
+            const vazio = !String(linha.valor_pt || "").trim() && !String(linha.valor_en || "").trim();
+            return `
+            <article class="link-util">
+              <div class="nome-link">
+                <b>${seguro(t.nome)}</b>
+                <small>${seguro(t.dica)}</small>
+              </div>
+              <p class="obs-link">${vazio ? "<i>vazio</i>" : seguro(String(linha.valor_pt || linha.valor_en).slice(0,140))}</p>
+              <div class="acoes-link">
+                <span class="pilula ${String(linha.valor_en || "").trim() ? "p-pago" : "p-pendente"}">${String(linha.valor_en || "").trim() ? "tem inglês" : "sem inglês"}</span>
+                <button class="icone-btn" data-textotech="${seguro(t.chave)}" title="Editar">${ICONE.lapis}</button>
+              </div>
+            </article>`;
+          }).join("")}
+        </div>
+      </div>
+    </section>
+
+    <section class="cartao">
+      <div class="cartao-topo">
+        <h2>Os vídeos</h2>
+        <span class="dica-fonte">Suba no YouTube e cole o link aqui. O print do vídeo aparece sozinho.</span>
+      </div>
+      <div class="rolagem">
+        ${videos.length ? `
+        <table>
+          <thead><tr>
+            <th style="width:92px">Ordem</th><th>Título</th><th>Views</th><th>Link</th><th style="width:130px">Ações</th>
+          </tr></thead>
+          <tbody id="corpoVideosTech">
+            ${videos.map((v,i) => `
+              <tr class="${v.visivel === false ? "sumido" : ""}">
+                <td class="alcinha">
+                  <b class="posicao">${i + 1}</b>
+                  <button class="icone-btn subir" data-id="${seguro(v.id)}" title="Subir um lugar" ${i === 0 ? "disabled" : ""}>${ICONE.subir}</button>
+                  <button class="icone-btn descer" data-id="${seguro(v.id)}" title="Descer um lugar" ${i === videos.length - 1 ? "disabled" : ""}>${ICONE.descer}</button>
+                </td>
+                <td>${seguro(v.titulo) || "<i>sem título</i>"}</td>
+                <td>${v.views ? `<span class="pilula p-pago">${seguro(v.views)}</span>` : "—"}</td>
+                <td>${v.link ? `<a href="${seguro(v.link)}" target="_blank" rel="noopener">abrir</a>` : "<i>sem link</i>"}</td>
+                <td>
+                  <button class="icone-btn ver" data-id="${seguro(v.id)}" title="${v.visivel === false ? "Mostrar na página" : "Esconder da página"}">${v.visivel === false ? ICONE.olhoFechado : ICONE.olhoAberto}</button>
+                  <button class="icone-btn editar" data-id="${seguro(v.id)}" title="Editar">${ICONE.lapis}</button>
+                  <button class="icone-btn apagar" data-id="${seguro(v.id)}" title="Apagar">${ICONE.lixo}</button>
+                </td>
+              </tr>`).join("")}
+          </tbody>
+        </table>` : `<p class="vazio-tabela">Nenhum vídeo ainda. Clique em Novo vídeo lá em cima.</p>`}
+      </div>
+    </section>
+
+    <section class="cartao">
+      <div class="cartao-topo">
+        <h2>Os aplicativos</h2>
+        <button class="btn btn-simples" id="novoAppTech">${ICONE.mais} Novo app</button>
+      </div>
+      <div class="rolagem">
+        ${apps.length ? `
+        <table>
+          <thead><tr>
+            <th style="width:92px">Ordem</th><th>App</th><th>Views</th><th>Elogio</th><th style="width:130px">Ações</th>
+          </tr></thead>
+          <tbody id="corpoAppsTech">
+            ${apps.map((a,i) => `
+              <tr class="${a.visivel === false ? "sumido" : ""}">
+                <td class="alcinha">
+                  <b class="posicao">${i + 1}</b>
+                  <button class="icone-btn subir" data-id="${seguro(a.id)}" title="Subir um lugar" ${i === 0 ? "disabled" : ""}>${ICONE.subir}</button>
+                  <button class="icone-btn descer" data-id="${seguro(a.id)}" title="Descer um lugar" ${i === apps.length - 1 ? "disabled" : ""}>${ICONE.descer}</button>
+                </td>
+                <td>${seguro(a.nome)}</td>
+                <td>${a.views ? `<span class="pilula p-pago">${seguro(a.views)}</span>` : "—"}</td>
+                <td>${a.elogio_pt || a.elogio_en ? seguro(String(a.elogio_pt || a.elogio_en).slice(0,70)) : "—"}</td>
+                <td>
+                  <button class="icone-btn ver" data-id="${seguro(a.id)}" title="${a.visivel === false ? "Mostrar na página" : "Esconder da página"}">${a.visivel === false ? ICONE.olhoFechado : ICONE.olhoAberto}</button>
+                  <button class="icone-btn editar" data-id="${seguro(a.id)}" title="Editar">${ICONE.lapis}</button>
+                  <button class="icone-btn apagar" data-id="${seguro(a.id)}" title="Apagar">${ICONE.lixo}</button>
+                </td>
+              </tr>`).join("")}
+          </tbody>
+        </table>` : `<p class="vazio-tabela">Nenhum app ainda. Clique em Novo app aqui em cima.</p>`}
+      </div>
+    </section>
+  `;
+
+  pegar("#copiarLinkTech").addEventListener("click", () => copiar(link, "Link do portfólio tech"));
+  pegar("#novoVideoTech").addEventListener("click", () => formularioVideoTech(null));
+  pegar("#novoAppTech").addEventListener("click", () => formularioAppTech(null));
+
+  pegarTodos("[data-textotech]").forEach(b => b.addEventListener("click", () => {
+    formularioTextoTech(b.dataset.textotech);
+  }));
+
+  ligarLinhasTech("#corpoVideosTech", "tech_videos", videos, formularioVideoTech, "vídeo");
+  ligarLinhasTech("#corpoAppsTech",   "tech_apps",   apps,   formularioAppTech,   "app");
+}
+
+/* Os botõezinhos de cada linha das duas tabelas, que são iguais. */
+function ligarLinhasTech(onde, tabela, lista, formulario, oQue){
+  const acha = (id) => lista.find(x => String(x.id) === String(id));
+
+  pegarTodos(onde + " .editar").forEach(b => b.addEventListener("click", () => formulario(acha(b.dataset.id))));
+  pegarTodos(onde + " .subir").forEach(b => b.addEventListener("click", () => moverItemTech(tabela, b.dataset.id, -1)));
+  pegarTodos(onde + " .descer").forEach(b => b.addEventListener("click", () => moverItemTech(tabela, b.dataset.id, +1)));
+
+  pegarTodos(onde + " .ver").forEach(b => b.addEventListener("click", async () => {
+    const item = acha(b.dataset.id); if(!item) return;
+    if(await gravar(tabela, { visivel: item.visivel === false }, item.id)){
+      recado(item.visivel === false ? "Agora aparece na página." : "Escondido da página.");
+      await carregarTudo(); desenhar();
+    }
+  }));
+
+  pegarTodos(onde + " .apagar").forEach(b => b.addEventListener("click", async () => {
+    const item = acha(b.dataset.id); if(!item) return;
+    if(!confirm("Apagar este " + oQue + "?")) return;
+    if(await apagarLinha(tabela, item.id)){ recado("Apagado."); await carregarTudo(); desenhar(); }
+  }));
+}
+
+function formularioTextoTech(chave){
+  const modelo = TEXTOS_TECH.find(t => t.chave === chave);
+  if(!modelo) return;
+  const linha = textoTech(chave);
+  const campo = (id, valor) => modelo.linhas > 1
+    ? `<textarea id="${id}" rows="${modelo.linhas}">${seguro(valor)}</textarea>`
+    : `<input id="${id}" value="${seguro(valor)}">`;
+
+  abrirJanela(modelo.nome, `
+    <form id="formTextoTech">
+      <p class="dica-fonte">${seguro(modelo.dica)}</p>
+      <div class="campos">
+        <div class="campo largo"><label for="t-pt">Em português</label>${campo("t-pt", linha.valor_pt)}</div>
+        <div class="campo largo"><label for="t-en">Em inglês</label>${campo("t-en", linha.valor_en)}</div>
+      </div>
+      <p class="dica-fonte">Se você deixar um dos dois vazio, a página mostra o que estiver preenchido.</p>
+      <div class="acoes-janela">
+        <button type="button" class="btn btn-simples" id="cancelar">Cancelar</button>
+        <button type="submit" class="btn btn-principal">Salvar</button>
+      </div>
+    </form>
+  `);
+  pegar("#cancelar").addEventListener("click", fecharJanela);
+  pegar("#formTextoTech").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const ok = await gravarTextoTech({
+      chave: chave,
+      valor_pt: pegar("#t-pt").value.trim(),
+      valor_en: pegar("#t-en").value.trim()
+    });
+    if(ok){ fecharJanela(); recado("Texto salvo."); await carregarTudo(); desenhar(); }
+  });
+}
+
+function formularioVideoTech(video){
+  const v = video || {};
+  const proxima = (estado.dados.tech_videos || []).length;
+  abrirJanela(video ? "Editar vídeo" : "Novo vídeo", `
+    <form id="formVideoTech">
+      <div class="campos">
+        <div class="campo largo"><label for="v-titulo">Título</label>
+          <input id="v-titulo" placeholder="Blow Up · gancho de dor" value="${seguro(v.titulo)}"></div>
+        <div class="campo largo"><label for="v-link">Link do vídeo</label>
+          <input id="v-link" placeholder="https://youtube.com/shorts/..." value="${seguro(v.link)}"></div>
+        <div class="campo"><label for="v-views">Views (pode deixar vazio)</label>
+          <input id="v-views" placeholder="8M" value="${seguro(v.views)}"></div>
+        <div class="campo"><label for="v-ordem">Ordem</label>
+          <input id="v-ordem" type="number" min="0" value="${video ? numero(v.ordem) : proxima}"></div>
+        <div class="campo largo"><label for="v-capa">Print do vídeo (só se não for do YouTube)</label>
+          <input id="v-capa" placeholder="/tech/video1.jpg" value="${seguro(v.capa)}"></div>
+      </div>
+      <p class="dica-fonte">Se o link for do YouTube, o print aparece sozinho e você não precisa preencher o último campo.</p>
+      <div class="acoes-janela">
+        <button type="button" class="btn btn-simples" id="cancelar">Cancelar</button>
+        <button type="submit" class="btn btn-principal">Salvar</button>
+      </div>
+    </form>
+  `);
+  pegar("#cancelar").addEventListener("click", fecharJanela);
+  pegar("#formVideoTech").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    let link = pegar("#v-link").value.trim();
+    if(link && !/^https?:\/\//i.test(link)) link = "https://" + link;
+    const linha = {
+      titulo: pegar("#v-titulo").value.trim(),
+      link: link,
+      views: pegar("#v-views").value.trim(),
+      capa: pegar("#v-capa").value.trim(),
+      ordem: numero(pegar("#v-ordem").value)
+    };
+    if(!linha.link && !linha.capa){ recado("Coloque pelo menos o link do vídeo.", true); return; }
+    if(await gravar("tech_videos", linha, v.id)){
+      fecharJanela(); recado("Vídeo salvo."); await carregarTudo(); desenhar();
+    }
+  });
+}
+
+function formularioAppTech(app){
+  const a = app || {};
+  const proxima = (estado.dados.tech_apps || []).length;
+  abrirJanela(app ? "Editar app" : "Novo app", `
+    <form id="formAppTech">
+      <div class="campos">
+        <div class="campo largo"><label for="a-nome">Nome do app</label>
+          <input id="a-nome" required placeholder="Blow Up" value="${seguro(a.nome)}"></div>
+        <div class="campo largo"><label for="a-link">Conta onde os vídeos estão</label>
+          <input id="a-link" placeholder="https://www.tiktok.com/@emycracco" value="${seguro(a.link)}"></div>
+        <div class="campo"><label for="a-views">Views que você gerou (pode deixar vazio)</label>
+          <input id="a-views" placeholder="3M" value="${seguro(a.views)}"></div>
+        <div class="campo"><label for="a-ordem">Ordem</label>
+          <input id="a-ordem" type="number" min="0" value="${app ? numero(a.ordem) : proxima}"></div>
+        <div class="campo largo"><label for="a-logo">Logo do app (endereço da imagem)</label>
+          <input id="a-logo" placeholder="/logos/blowup.png" value="${seguro(a.logo)}"></div>
+        <div class="campo largo"><label for="a-elogio-pt">O que o app falou de você, em português</label>
+          <textarea id="a-elogio-pt" rows="3">${seguro(a.elogio_pt)}</textarea></div>
+        <div class="campo largo"><label for="a-elogio-en">O mesmo, em inglês</label>
+          <textarea id="a-elogio-en" rows="3">${seguro(a.elogio_en)}</textarea></div>
+      </div>
+      <p class="dica-fonte">Sem logo, a página mostra a primeira letra do nome dentro de um quadradinho rosa.</p>
+      <div class="acoes-janela">
+        <button type="button" class="btn btn-simples" id="cancelar">Cancelar</button>
+        <button type="submit" class="btn btn-principal">Salvar</button>
+      </div>
+    </form>
+  `);
+  pegar("#cancelar").addEventListener("click", fecharJanela);
+  pegar("#formAppTech").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    let link = pegar("#a-link").value.trim();
+    if(link && !/^https?:\/\//i.test(link)) link = "https://" + link;
+    const linha = {
+      nome: pegar("#a-nome").value.trim(),
+      link: link,
+      views: pegar("#a-views").value.trim(),
+      logo: pegar("#a-logo").value.trim(),
+      elogio_pt: pegar("#a-elogio-pt").value.trim(),
+      elogio_en: pegar("#a-elogio-en").value.trim(),
+      ordem: numero(pegar("#a-ordem").value)
+    };
+    if(!linha.nome){ recado("O nome do app é obrigatório.", true); return; }
+    if(await gravar("tech_apps", linha, a.id)){
+      fecharJanela(); recado("App salvo."); await carregarTudo(); desenhar();
     }
   });
 }
