@@ -27,6 +27,7 @@
    ========================================================= */
 :root{
   --fundo:#f8ecf6;
+  --papel:#fdf3e6;
   --branco:#ffffff;
   --magenta:#e3157f;
   --magenta-claro:#ff8ac4;
@@ -63,13 +64,13 @@ img{max-width:100%; display:block;}
 :focus-visible{outline:3px solid var(--roxo); outline-offset:3px; border-radius:10px;}
 h1,h2,h3{font-family:var(--titulo); font-weight:600; margin:0; line-height:1.15;}
 
-.folha{width:100%; max-width:760px; margin:0 auto; padding:22px 20px 48px;}
+.folha{width:100%; max-width:720px; margin:0 auto; padding:18px 18px 54px;}
 
 /* ---------- barra do idioma ---------- */
-.barra-idioma{display:flex; justify-content:flex-end; margin-bottom:18px;}
+.barra-idioma{display:flex; justify-content:flex-end; margin-bottom:6px;}
 .troca-idioma{
   display:inline-flex; padding:3px; gap:3px; background:var(--branco);
-  border:var(--borda-p); border-radius:999px;
+  border:var(--borda-p); border-radius:999px; box-shadow:3px 3px 0 var(--tinta);
 }
 .troca-idioma button{
   border:0; background:none; color:var(--tinta-suave);
@@ -78,67 +79,152 @@ h1,h2,h3{font-family:var(--titulo); font-weight:600; margin:0; line-height:1.15;
 }
 .troca-idioma button[aria-pressed="true"]{background:var(--magenta); color:#fff;}
 
-/* ---------- topo ---------- */
-.topo{text-align:center; margin-bottom:34px;}
-.retrato{
-  width:132px; height:132px; margin:0 auto 18px; border-radius:50%;
-  overflow:hidden; border:5px solid var(--roxo);
-  background:linear-gradient(150deg, var(--magenta-claro), var(--roxo));
+/* =========================================================
+   A PASTA
+
+   É o recorte que dá o clima de portfólio de papel: uma pasta
+   de arquivo com a abinha em cima. Ela abre e fecha a página.
+   ========================================================= */
+.pasta{
+  position:relative; margin:34px 0 30px; padding:26px 22px 26px;
+  background:var(--papel); border:var(--borda);
+  border-radius:3px 16px 16px 16px; box-shadow:7px 7px 0 var(--tinta);
 }
-.retrato img{width:100%; height:100%; object-fit:cover; object-position:50% 28%;}
-.topo h1{font-size:2.05rem;}
-.topo h1 span{color:var(--magenta);}
+.pasta::before{   /* a abinha */
+  content:""; position:absolute; left:-3px; top:-26px; width:158px; height:29px;
+  background:var(--papel); border:var(--borda); border-bottom:0;
+  border-radius:10px 18px 0 0;
+}
+.pasta::after{    /* tapa a emenda entre a abinha e a pasta */
+  content:""; position:absolute; left:0; top:0; width:152px; height:3px;
+  background:var(--papel);
+}
+.nome-pasta{
+  position:absolute; left:18px; top:-21px; z-index:1;
+  font-family:var(--titulo); font-weight:600; font-size:.72rem;
+  letter-spacing:.16em; text-transform:uppercase; color:var(--tinta-suave);
+}
+
+/* ---------- a capa ---------- */
+.capa-tech{text-align:center;}
+.polaroide{
+  display:inline-block; padding:10px 10px 34px; background:var(--branco);
+  border:var(--borda-p); box-shadow:5px 5px 0 rgba(44,6,32,.18);
+  transform:rotate(-3deg); margin-bottom:6px; position:relative;
+}
+.polaroide::before{   /* a fita adesiva */
+  content:""; position:absolute; left:50%; top:-13px; width:76px; height:22px;
+  transform:translateX(-50%) rotate(2.5deg);
+  background:rgba(167,212,31,.55); border:1px solid rgba(44,6,32,.25);
+}
+.retrato{width:124px; height:124px; overflow:hidden; background:var(--magenta-claro);}
+.retrato img{width:100%; height:100%; object-fit:cover; object-position:50% 26%;}
+
+.titulo-capa{
+  font-family:var(--titulo); font-weight:700; font-size:2.6rem; line-height:.95;
+  margin:14px 0 0; color:var(--tinta);
+}
+.titulo-capa span{display:block; font-size:1rem; font-weight:600; letter-spacing:.22em;
+  text-transform:uppercase; color:var(--magenta); margin-bottom:2px;}
+.assinatura{
+  margin:12px 0 0; font-family:var(--titulo); font-weight:600; font-size:1.05rem;
+}
+.assinatura b{color:var(--magenta);}
 .selo{
   display:inline-block; margin:12px 0 0; padding:5px 14px;
   background:var(--lima); border:var(--borda-p); border-radius:999px;
-  font-family:var(--titulo); font-weight:600; font-size:.74rem;
-  letter-spacing:.1em; text-transform:uppercase;
+  font-family:var(--titulo); font-weight:600; font-size:.72rem;
+  letter-spacing:.1em; text-transform:uppercase; transform:rotate(-1.2deg);
 }
 .chamada{
-  margin:18px auto 0; max-width:30ch; font-family:var(--titulo);
-  font-weight:500; font-size:1.18rem; line-height:1.3; color:var(--roxo);
+  margin:16px auto 0; max-width:28ch; font-family:var(--titulo);
+  font-weight:500; font-size:1.16rem; line-height:1.3; color:var(--roxo);
 }
 .onde{
-  margin:10px 0 0; font-size:.78rem; letter-spacing:.1em;
+  margin:10px 0 0; font-size:.76rem; letter-spacing:.1em;
   text-transform:uppercase; color:var(--tinta-suave);
 }
 
-/* ---------- blocos ---------- */
-.bloco{
-  background:var(--branco); border:var(--borda); border-radius:var(--raio);
-  box-shadow:var(--sombra); padding:22px 20px; margin-bottom:26px;
-}
+/* ---------- a etiqueta de cada parte ---------- */
 .rotulo{
-  display:block; font-family:var(--titulo); font-weight:600; font-size:.74rem;
-  letter-spacing:.14em; text-transform:uppercase; color:var(--roxo);
-  margin:0 0 12px;
+  display:inline-block; margin:0 0 14px; padding:4px 13px;
+  background:var(--papel); border:var(--borda-p); border-radius:999px;
+  font-family:var(--titulo); font-weight:600; font-size:.72rem;
+  letter-spacing:.14em; text-transform:uppercase; color:var(--tinta);
+  transform:rotate(-1deg); box-shadow:3px 3px 0 var(--tinta);
 }
-.bloco p{margin:0; font-size:.98rem;}
 
-/* ---------- total de views ---------- */
-.total{text-align:center; background:var(--magenta); color:#fff;}
-.total .rotulo{color:#ffd9ec;}
-.total b{
-  display:block; font-family:var(--titulo); font-weight:700;
-  font-size:3.1rem; line-height:1;
+/* =========================================================
+   A FOLHA DE CADERNO  (o sobre mim)
+   ========================================================= */
+.caderno{
+  position:relative; margin-bottom:30px; padding:22px 20px 24px 48px;
+  background:var(--branco);
+  border:var(--borda); border-radius:14px; box-shadow:5px 5px 0 var(--tinta);
 }
-.total p{margin-top:6px; font-size:.92rem; color:#ffe6f3;}
+.caderno::before{   /* a margem vermelha do caderno */
+  content:""; position:absolute; left:36px; top:6px; bottom:6px; width:2px;
+  background:var(--magenta-claro);
+}
+.caderno::after{    /* os furinhos do fichário */
+  content:""; position:absolute; left:14px; top:28px; bottom:22px; width:11px;
+  background-image:radial-gradient(circle at 50% 50%, var(--fundo) 0 4.5px, rgba(44,6,32,.35) 4.5px 5.5px, transparent 5.6px);
+  background-size:11px 60px; background-repeat:repeat-y;
+}
+.caderno .rotulo{margin-left:-6px;}
+/* as linhas do caderno ficam atrás do texto, por isso elas
+   nascem no próprio parágrafo: assim cada linha escrita cai
+   em cima de uma linha do papel. */
+.caderno p{
+  margin:0; font-size:1rem; line-height:30px;
+  background:repeating-linear-gradient(transparent 0 29px, #f0dcec 29px 30px);
+}
 
-/* ---------- vídeos ---------- */
+/* =========================================================
+   O CARIMBO DAS VIEWS
+   ========================================================= */
+.carimbo{
+  margin:0 auto 30px; max-width:330px; text-align:center; padding:18px 20px;
+  background:var(--magenta); color:#fff; border:3px dashed #ffd9ec;
+  outline:var(--borda); outline-offset:3px; border-radius:10px;
+  transform:rotate(-1.6deg);
+}
+.carimbo .rotulo{background:none; border:0; box-shadow:none; color:#ffd9ec; transform:none; margin-bottom:4px;}
+.carimbo b{display:block; font-family:var(--titulo); font-weight:700; font-size:3rem; line-height:1;}
+.carimbo p{margin:6px 0 0; font-size:.9rem; color:#ffe6f3;}
+
+/* =========================================================
+   O VARAL DOS VÍDEOS
+   Cada vídeo fica pendurado por um prendedor, meio torto,
+   como foto em varal.
+   ========================================================= */
+.secao{margin-bottom:34px;}
+.varal{position:relative; padding-top:30px;}
+.varal::before{
+  content:""; position:absolute; left:-10px; right:-10px; top:14px; height:3px;
+  background:var(--tinta); border-radius:3px; transform:rotate(-.7deg);
+}
 .grade-videos{
-  display:grid; grid-template-columns:repeat(auto-fill, minmax(150px, 1fr));
-  gap:14px;
+  display:grid; grid-template-columns:repeat(auto-fill, minmax(146px, 1fr));
+  gap:20px 16px; position:relative;
 }
 .video{
-  display:block; text-decoration:none; color:inherit;
-  border:var(--borda); border-radius:var(--raio-p); overflow:hidden;
-  background:var(--branco); box-shadow:3px 3px 0 var(--tinta);
-  transition:transform .12s ease, box-shadow .12s ease;
+  position:relative; display:block; text-decoration:none; color:inherit;
+  background:var(--branco); border:var(--borda); border-radius:4px;
+  box-shadow:4px 4px 0 var(--tinta); padding:7px 7px 0;
+  transition:transform .14s ease;
 }
-.video:hover{transform:translate(-2px,-2px); box-shadow:5px 5px 0 var(--tinta);}
+.video::before{   /* o prendedor de roupa */
+  content:""; position:absolute; left:50%; top:-15px; width:13px; height:26px;
+  transform:translateX(-50%); background:var(--lima);
+  border:var(--borda-p); border-radius:4px;
+}
+.video:nth-child(odd){transform:rotate(-1.6deg);}
+.video:nth-child(even){transform:rotate(1.4deg);}
+.video:hover{transform:rotate(0deg) translateY(-3px);}
 .capa{
-  position:relative; aspect-ratio:9/16; background:
-    linear-gradient(150deg, var(--magenta-claro), var(--roxo));
+  position:relative; aspect-ratio:9/16; overflow:hidden;
+  background:linear-gradient(150deg, var(--magenta-claro), var(--roxo));
   display:flex; align-items:center; justify-content:center;
 }
 .capa img{width:100%; height:100%; object-fit:cover;}
@@ -149,74 +235,88 @@ h1,h2,h3{font-family:var(--titulo); font-weight:600; margin:0; line-height:1.15;
 }
 .play{
   position:absolute; left:50%; top:50%; transform:translate(-50%,-50%);
-  width:40px; height:40px; border-radius:50%; background:rgba(255,255,255,.92);
+  width:38px; height:38px; border-radius:50%; background:rgba(255,255,255,.92);
   border:var(--borda-p); display:flex; align-items:center; justify-content:center;
 }
 .play::after{
   content:""; width:0; height:0; margin-left:3px;
-  border-left:12px solid var(--tinta);
+  border-left:11px solid var(--tinta);
   border-top:7px solid transparent; border-bottom:7px solid transparent;
 }
-.video-info{padding:9px 11px 11px;}
-.video-info b{font-family:var(--titulo); font-weight:600; font-size:.86rem; display:block;}
+.video-info{padding:8px 3px 10px; text-align:center;}
+.video-info b{font-family:var(--titulo); font-weight:600; font-size:.82rem; display:block;}
 .video-info .views{
-  display:inline-block; margin-top:5px; padding:2px 9px;
+  display:inline-block; margin-top:5px; padding:1px 9px;
   background:var(--lima); border:var(--borda-p); border-radius:999px;
-  font-family:var(--titulo); font-weight:600; font-size:.72rem;
+  font-family:var(--titulo); font-weight:600; font-size:.7rem;
+}
+#semVideos{
+  margin:10px 0 0; font-size:.92rem; color:var(--tinta-suave); text-align:center;
 }
 
-/* ---------- apps ---------- */
-.lista-apps{display:grid; gap:14px;}
+/* =========================================================
+   OS APPS, COMO BILHETINHOS COLADOS
+   ========================================================= */
+.lista-apps{display:grid; gap:22px; grid-template-columns:repeat(auto-fill, minmax(260px, 1fr));}
 .app{
-  display:flex; gap:14px; align-items:flex-start; text-decoration:none; color:inherit;
-  border:var(--borda); border-radius:var(--raio-p); background:var(--branco);
-  box-shadow:3px 3px 0 var(--tinta); padding:13px 15px;
-  transition:transform .12s ease, box-shadow .12s ease;
+  position:relative; display:flex; gap:13px; align-items:flex-start;
+  text-decoration:none; color:inherit; background:var(--branco);
+  border:var(--borda); border-radius:4px; box-shadow:4px 4px 0 var(--tinta);
+  padding:18px 15px 14px;
+  transition:transform .14s ease;
 }
-.app:hover{transform:translate(-2px,-2px); box-shadow:5px 5px 0 var(--tinta);}
+.app::before{   /* a fita adesiva de cima */
+  content:""; position:absolute; left:50%; top:-10px; width:70px; height:19px;
+  transform:translateX(-50%) rotate(-2deg);
+  background:rgba(255,138,196,.6); border:1px solid rgba(44,6,32,.25);
+}
+.app:nth-child(odd){transform:rotate(-.8deg);}
+.app:nth-child(even){transform:rotate(.7deg);}
+.app:hover{transform:rotate(0deg) translateY(-3px);}
 .logo-app{
-  flex:0 0 52px; width:52px; height:52px; border-radius:13px; overflow:hidden;
+  flex:0 0 50px; width:50px; height:50px; border-radius:12px; overflow:hidden;
   border:var(--borda-p); background:var(--magenta-claro);
   display:flex; align-items:center; justify-content:center;
   font-family:var(--titulo); font-weight:700; font-size:1.3rem; color:var(--tinta);
 }
 .logo-app img{width:100%; height:100%; object-fit:cover;}
 .app-info b{font-family:var(--titulo); font-weight:600; font-size:1.02rem; display:block;}
-.app-info small{display:block; color:var(--tinta-suave); font-size:.86rem; margin-top:2px;}
-.app-info .elogio{
-  margin-top:7px; font-size:.88rem; font-style:italic; color:var(--roxo);
-}
+.app-info small{display:block; color:var(--tinta-suave); font-size:.84rem; margin-top:2px;}
+.app-info .elogio{margin-top:7px; font-size:.88rem; font-style:italic; color:var(--roxo);}
 .app-info .views-app{
-  display:inline-block; margin-top:7px; padding:2px 9px;
+  display:inline-block; margin-top:7px; padding:1px 9px;
   background:var(--lima); border:var(--borda-p); border-radius:999px;
-  font-family:var(--titulo); font-weight:600; font-size:.72rem; font-style:normal;
+  font-family:var(--titulo); font-weight:600; font-size:.7rem; font-style:normal;
 }
 
 /* ---------- contato ---------- */
 .botao-grande{
-  display:flex; align-items:center; gap:13px; text-decoration:none; color:inherit;
-  background:var(--magenta); color:#fff; border:var(--borda); border-radius:var(--raio-p);
-  box-shadow:var(--sombra); padding:14px 16px; margin-bottom:12px;
+  display:flex; align-items:center; gap:13px; text-decoration:none;
+  background:var(--magenta); color:#fff; border:var(--borda); border-radius:4px;
+  box-shadow:4px 4px 0 var(--tinta); padding:13px 15px; margin-bottom:12px;
   transition:transform .12s ease, box-shadow .12s ease;
 }
-.botao-grande:hover{transform:translate(-2px,-2px); box-shadow:7px 7px 0 var(--tinta);}
+.botao-grande:last-child{margin-bottom:0;}
+.botao-grande:hover{transform:translate(-2px,-2px); box-shadow:6px 6px 0 var(--tinta);}
 .botao-grande.claro{background:var(--branco); color:var(--tinta);}
 .selo-botao{
-  flex:0 0 38px; width:38px; height:38px; border-radius:11px; background:var(--lima);
+  flex:0 0 36px; width:36px; height:36px; border-radius:10px; background:var(--lima);
   border:var(--borda-p); display:flex; align-items:center; justify-content:center;
   color:var(--tinta);
 }
-.botao-grande b{display:block; font-family:var(--titulo); font-weight:600; font-size:1rem;}
-.botao-grande small{display:block; font-size:.82rem; opacity:.9;}
+.botao-grande b{display:block; font-family:var(--titulo); font-weight:600; font-size:.98rem;}
+.botao-grande small{display:block; font-size:.8rem; opacity:.92;}
 
 .rodape{
-  text-align:center; margin-top:28px; font-size:.78rem; color:var(--tinta-suave);
+  text-align:center; margin-top:26px; font-size:.76rem; color:var(--tinta-suave);
 }
 
-@media (max-width:420px){
-  .topo h1{font-size:1.72rem;}
-  .total b{font-size:2.5rem;}
+@media (max-width:430px){
+  .titulo-capa{font-size:2.1rem;}
+  .carimbo b{font-size:2.4rem;}
+  .lista-apps{grid-template-columns:1fr;}
 }
+
 </style>
 </head>
 <body>
@@ -230,49 +330,56 @@ h1,h2,h3{font-family:var(--titulo); font-weight:600; margin:0; line-height:1.15;
     </div>
   </div>
 
-  <div class="topo">
-    <div class="retrato"><img src="/foto-sobre.jpg" alt="Emellyn Cracco"></div>
-    <h1>Emellyn <span>Cracco</span></h1>
-    <p class="selo" data-t="selo">UGC para aplicativos</p>
+  <!-- ---------- a capa, dentro da pasta ---------- -->
+  <div class="pasta capa-tech">
+    <span class="nome-pasta">2026</span>
+    <div class="polaroide">
+      <div class="retrato"><img src="/foto-sobre.jpg" alt="Emellyn Cracco"></div>
+    </div>
+    <h1 class="titulo-capa"><span data-t="selo">UGC para aplicativos</span>Portfólio tech</h1>
+    <p class="assinatura">Emellyn <b>Cracco</b></p>
     <p class="chamada" id="chamada"></p>
     <p class="onde" data-t="onde">Curitiba, Brasil · trabalho remoto</p>
   </div>
 
-  <!-- sobre -->
-  <section class="bloco">
+  <!-- ---------- sobre mim, na folha de caderno ---------- -->
+  <section class="caderno">
     <span class="rotulo" data-t="rot_sobre">Sobre mim</span>
     <p id="sobre"></p>
   </section>
 
-  <!-- total de views: só aparece quando você preencher o número no painel -->
-  <section class="bloco total" id="blocoTotal" hidden>
+  <!-- ---------- o carimbo das views ----------
+       Só aparece quando você preencher o número no painel. -->
+  <section class="carimbo" id="blocoTotal" hidden>
     <span class="rotulo" data-t="rot_total">Views geradas</span>
     <b id="totalNumero"></b>
     <p id="totalTexto"></p>
   </section>
 
-  <!-- vídeos -->
-  <section class="bloco" id="blocoVideos">
+  <!-- ---------- os vídeos, pendurados no varal ---------- -->
+  <section class="secao" id="blocoVideos">
     <span class="rotulo" data-t="rot_videos">Meus vídeos para apps</span>
-    <div class="grade-videos" id="gradeVideos"></div>
+    <div class="varal">
+      <div class="grade-videos" id="gradeVideos"></div>
+    </div>
     <p id="semVideos" hidden data-t="sem_videos">Os vídeos entram aqui assim que eu subir.</p>
   </section>
 
-  <!-- apps -->
-  <section class="bloco" id="blocoApps" hidden>
+  <!-- ---------- os apps, como bilhetinhos colados ---------- -->
+  <section class="secao" id="blocoApps" hidden>
     <span class="rotulo" data-t="rot_apps">Apps com que eu trabalho</span>
     <div class="lista-apps" id="listaApps"></div>
   </section>
 
-  <!-- contato -->
-  <section>
-    <span class="rotulo" data-t="rot_contato">Contato</span>
-    <p class="chamada" id="convite" style="margin:0 0 14px; max-width:none; font-size:1rem;"></p>
+  <!-- ---------- contato, fechando com a pasta ---------- -->
+  <div class="pasta">
+    <span class="nome-pasta" data-t="rot_contato">Contato</span>
+    <p class="chamada" id="convite" style="margin:0 0 16px; max-width:none; font-size:1.05rem;"></p>
 
     <a class="botao-grande" id="btnWhats"
        href="https://wa.me/5541987260906" target="_blank" rel="noopener" data-clique="Tech WhatsApp">
       <span class="selo-botao" aria-hidden="true">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="width:20px;height:20px"><path d="M20 12a8 8 0 0 1-11.9 7L4 20l1.1-4A8 8 0 1 1 20 12Z"/></svg>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="width:19px;height:19px"><path d="M20 12a8 8 0 0 1-11.9 7L4 20l1.1-4A8 8 0 1 1 20 12Z"/></svg>
       </span>
       <span>
         <b data-t="whats_t">Falar comigo no WhatsApp</b>
@@ -282,16 +389,17 @@ h1,h2,h3{font-family:var(--titulo); font-weight:600; margin:0; line-height:1.15;
 
     <a class="botao-grande claro" href="mailto:contato@emycracco.com.br" data-clique="Tech e-mail">
       <span class="selo-botao" aria-hidden="true">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="width:20px;height:20px"><rect x="2.5" y="5" width="19" height="14" rx="3"/><path d="m3.5 7 8.5 6 8.5-6"/></svg>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="width:19px;height:19px"><rect x="2.5" y="5" width="19" height="14" rx="3"/><path d="m3.5 7 8.5 6 8.5-6"/></svg>
       </span>
       <span>
         <b data-t="mail_t">Me mandar um e-mail</b>
         <small>contato@emycracco.com.br</small>
       </span>
     </a>
-  </section>
+  </div>
 
   <p class="rodape">Emellyn Cracco · Curitiba · <span id="ano"></span></p>
+
 
 </main>
 
