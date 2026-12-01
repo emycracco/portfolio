@@ -504,14 +504,23 @@ function codigoDoYoutube(link){
   return achou ? achou[1] : "";
 }
 
+/* O YouTube guarda o print do vídeo com nomes diferentes, e nem
+   todo vídeo tem todos. Os dois primeiros são em pé, que é o que
+   fica bonito aqui; o último é quadrado e entra só se faltarem os
+   outros. A página tenta um por um até achar. */
+function printsDoYoutube(codigo){
+  return ["oardefault.jpg", "oar2.jpg", "hqdefault.jpg"]
+    .map(nome => "https://i.ytimg.com/vi/" + codigo + "/" + nome);
+}
+
 function mostrarVideos(){
   const grade = pegar("#gradeVideos");
   pegar("#semVideos").hidden = VIDEOS.length > 0;
   grade.innerHTML = VIDEOS.map(v => {
     const codigo = codigoDoYoutube(v.link);
-    const endereco = v.capa || (codigo ? "https://i.ytimg.com/vi/" + codigo + "/oardefault.jpg" : "");
-    const capa = endereco
-      ? '<img src="' + seguro(endereco) + '" alt="" loading="lazy">'
+    const fila = v.capa ? [v.capa] : (codigo ? printsDoYoutube(codigo) : []);
+    const capa = fila.length
+      ? '<img src="' + seguro(fila[0]) + '" alt="" loading="lazy" data-reservas="' + seguro(fila.slice(1).join(" ")) + '">'
       : '<span class="vazio">vídeo 9:16</span>';
     const views = (v.views || "").trim()
       ? '<span class="views">' + seguro(v.views) + '</span>' : "";
@@ -523,6 +532,26 @@ function mostrarVideos(){
       ? '<a class="video" href="' + seguro(v.link) + '" target="_blank" rel="noopener" data-clique="Tech video">' + miolo + '</a>'
       : '<div class="video">' + miolo + '</div>';
   }).join("");
+
+  /* Quando o print não existe, o YouTube não dá erro: ele entrega
+     uma imagem cinza de 120 por 90. Por isso aqui a gente olha
+     também o tamanho do que chegou. Nos dois casos passa para o
+     próximo nome da fila; se a fila acabar, tira a imagem e fica
+     só o fundo colorido com o play. */
+  pegarTodos("#gradeVideos img[data-reservas]").forEach(img => {
+    const proxima = () => {
+      const fila = String(img.dataset.reservas || "").split(" ").filter(Boolean);
+      const vez = fila.shift();
+      img.dataset.reservas = fila.join(" ");
+      if(vez) img.src = vez; else img.remove();
+    };
+    img.addEventListener("error", proxima);
+    img.addEventListener("load", () => {
+      if(img.naturalWidth && img.naturalWidth <= 120) proxima();
+    });
+    /* se a imagem já tinha vindo do cache antes de eu escutar */
+    if(img.complete && img.naturalWidth && img.naturalWidth <= 120) proxima();
+  });
 }
 
 /* ---------- apps ---------- */
