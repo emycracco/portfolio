@@ -322,6 +322,37 @@ h1,h2,h3{font-family:var(--titulo); font-weight:600; margin:0; line-height:1.15;
   text-align:center; margin-top:26px; font-size:.76rem; color:var(--tinta-suave);
 }
 
+/* =========================================================
+   O VÍDEO TOCANDO POR CIMA DA PÁGINA
+   Quem clica fica aqui, não vai embora para o YouTube.
+   ========================================================= */
+.fundo-escuro{
+  position:fixed; inset:0; z-index:40; display:flex;
+  align-items:center; justify-content:center; padding:20px;
+  background:rgba(44,6,32,.78);
+}
+.fundo-escuro[hidden]{display:none;}
+.caixa-video{width:100%; max-width:400px;}
+.topo-video{
+  display:flex; align-items:center; gap:10px; margin-bottom:10px; color:#fff;
+}
+.topo-video p{
+  margin:0; flex:1; font-family:var(--titulo); font-weight:600; font-size:.95rem;
+}
+.link-youtube{
+  color:var(--lima); font-size:.8rem; text-decoration:underline; white-space:nowrap;
+}
+.fechar{
+  flex:0 0 32px; width:32px; height:32px; border-radius:50%;
+  border:var(--borda-p); background:var(--branco); color:var(--tinta);
+  font-size:1.3rem; line-height:1; display:flex; align-items:center; justify-content:center;
+}
+.moldura-video{
+  aspect-ratio:9/16; max-height:76vh; margin:0 auto; overflow:hidden;
+  border:var(--borda); border-radius:14px; background:#000;
+}
+.moldura-video iframe{width:100%; height:100%; border:0; display:block;}
+
 @media (max-width:430px){
   .titulo-capa{font-size:2.1rem;}
   .carimbo b{font-size:2.4rem;}
@@ -417,6 +448,18 @@ h1,h2,h3{font-family:var(--titulo); font-weight:600; margin:0; line-height:1.15;
 
 </main>
 
+<!-- ---------- o vídeo tocando por cima da página ---------- -->
+<div class="fundo-escuro" id="fundoVideo" role="dialog" aria-modal="true" aria-label="Vídeo" hidden>
+  <div class="caixa-video">
+    <div class="topo-video">
+      <p id="tituloVideo"></p>
+      <a class="link-youtube" id="linkVideo" href="#" target="_blank" rel="noopener" data-t="abrir_yt">Abrir no YouTube</a>
+      <button class="fechar" id="fecharVideo" aria-label="Fechar">&times;</button>
+    </div>
+    <div class="moldura-video"><iframe id="quadroVideo" title="Vídeo" allow="autoplay; encrypted-media; fullscreen" allowfullscreen></iframe></div>
+  </div>
+</div>
+
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="/js/banco.js"></script>
 <script>
@@ -450,6 +493,7 @@ const PALAVRAS = {
     whats_s:"Respondo no mesmo dia",
     mail_t:"Me mandar um e-mail",
     ver:"Ver conta no TikTok",
+    abrir_yt:"Abrir no YouTube",
     titulo:"Emellyn Cracco | UGC para aplicativos"
   },
   en:{
@@ -466,6 +510,7 @@ const PALAVRAS = {
     whats_s:"I reply the same day",
     mail_t:"Send me an email",
     ver:"See the TikTok account",
+    abrir_yt:"Open on YouTube",
     titulo:"Emellyn Cracco | UGC for apps"
   }
 };
@@ -557,7 +602,8 @@ function mostrarVideos(){
     const miolo = '<div class="capa">' + capa + selo + '<span class="play" aria-hidden="true"></span></div>' +
       (titulo || views ? '<div class="video-info">' + titulo + views + '</div>' : "");
     return v.link
-      ? '<a class="video" href="' + seguro(v.link) + '" target="_blank" rel="noopener" data-clique="Tech video">' + miolo + '</a>'
+      ? '<a class="video" href="' + seguro(v.link) + '" target="_blank" rel="noopener"' +
+        ' data-clique="Tech video" data-codigo="' + seguro(codigo) + '" data-titulo="' + seguro(limpo) + '">' + miolo + '</a>'
       : '<div class="video">' + miolo + '</div>';
   }).join("");
 
@@ -691,6 +737,48 @@ async function anotar(oQue){
 document.addEventListener("click", (e) => {
   const alvo = e.target.closest("[data-clique]");
   if(alvo) anotar("clique: " + alvo.dataset.clique);
+});
+
+/* =========================================================
+   O VÍDEO ABRE AQUI MESMO
+
+   Clicou no vídeo, ele toca por cima da página. Quem preferir
+   ver no YouTube tem o link em cima do player. E se o vídeo
+   não for do YouTube, o clique segue para o link normal.
+   ========================================================= */
+let focoAntesDoVideo = null;
+
+function abrirVideo(codigo, titulo, link){
+  focoAntesDoVideo = document.activeElement;
+  pegar("#tituloVideo").textContent = titulo || "";
+  pegar("#linkVideo").href = link || ("https://youtu.be/" + codigo);
+  pegar("#quadroVideo").src =
+    "https://www.youtube-nocookie.com/embed/" + codigo + "?autoplay=1&rel=0&playsinline=1";
+  pegar("#fundoVideo").hidden = false;
+  document.body.style.overflow = "hidden";
+  pegar("#fecharVideo").focus();
+}
+
+function fecharVideo(){
+  pegar("#fundoVideo").hidden = true;
+  pegar("#quadroVideo").src = "";          /* para o som parar de verdade */
+  document.body.style.overflow = "";
+  if(focoAntesDoVideo && focoAntesDoVideo.focus) focoAntesDoVideo.focus();
+}
+
+document.addEventListener("click", (e) => {
+  const cartao = e.target.closest(".video[data-codigo]");
+  if(cartao && cartao.dataset.codigo){
+    e.preventDefault();
+    abrirVideo(cartao.dataset.codigo, cartao.dataset.titulo, cartao.getAttribute("href"));
+  }
+});
+pegar("#fecharVideo").addEventListener("click", fecharVideo);
+pegar("#fundoVideo").addEventListener("click", (e) => {
+  if(e.target === pegar("#fundoVideo")) fecharVideo();
+});
+document.addEventListener("keydown", (e) => {
+  if(e.key === "Escape" && !pegar("#fundoVideo").hidden) fecharVideo();
 });
 
 /* ---------- ligar o botão do idioma ---------- */
