@@ -1,0 +1,551 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Emellyn Cracco | UGC for apps</title>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon.ico" sizes="32x32">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta name="description" content="UGC creator for apps. Hook-first videos made to get your app installed.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Jost:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+/* =========================================================
+   PORTFÓLIO TECH  ·  emycracco.com.br/tech
+
+   É a versão curta do portfólio, feita para empresa de
+   aplicativo. Mesmo visual do resto do site.
+
+   Os vídeos, os apps e os textos NÃO estão escritos aqui
+   dentro: vêm da aba "Portfólio Tech" do seu painel.
+   Você cadastra lá, aparece aqui sozinho.
+
+   A página tem os dois idiomas. O botão no topo troca, e o
+   navegador lembra a escolha da pessoa.
+   ========================================================= */
+:root{
+  --fundo:#f8ecf6;
+  --branco:#ffffff;
+  --magenta:#e3157f;
+  --magenta-claro:#ff8ac4;
+  --roxo:#6a1b9a;
+  --turquesa:#0fa9a0;
+  --lima:#a7d41f;
+  --tinta:#2c0620;
+  --tinta-suave:#6b4260;
+
+  --titulo:"Fredoka","Segoe UI",sans-serif;
+  --corpo:"Jost","Segoe UI",sans-serif;
+  --borda:3px solid var(--tinta);
+  --borda-p:2px solid var(--tinta);
+  --sombra:5px 5px 0 var(--tinta);
+  --raio:20px;
+  --raio-p:14px;
+
+  --seta:url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="26" height="26" viewBox="0 0 26 26"><path d="M4 2 L4 20 L8.6 15.7 L11.5 22 L14.8 20.5 L11.9 14.4 L18.2 14.4 Z" fill="%23e3157f" stroke="white" stroke-width="1.3" stroke-linejoin="round"/></svg>') 4 2, auto;
+  --toque:url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="24" height="28" viewBox="0 0 24 28"><path d="M9 2.2c0-1.2 1-2.2 2.2-2.2s2.2 1 2.2 2.2V12h.6c.2-.9 1-1.6 2-1.6s1.8.6 2 1.5c.35-.32.8-.5 1.3-.5 1.1 0 2 .9 2 2v.6c.55.35.9.95.9 1.6v3.5c0 4.2-3.4 7.6-7.6 7.6h-1.6c-2.3 0-4.4-1-5.8-2.8L2.6 18.6c-.7-.9-.5-2.2.4-2.8.8-.6 1.9-.5 2.6.2L9 19V2.2Z" fill="%23e3157f" stroke="white" stroke-width="1.1" stroke-linejoin="round"/></svg>') 11 1, pointer;
+}
+*{box-sizing:border-box;}
+body{
+  margin:0; font-family:var(--corpo); font-weight:300; line-height:1.6;
+  color:var(--tinta);
+  background:
+    radial-gradient(700px 420px at 10% -8%, #ffe3f3 0%, rgba(255,227,243,0) 60%),
+    radial-gradient(620px 420px at 100% 6%, #f0e6ff 0%, rgba(240,230,255,0) 55%),
+    var(--fundo);
+  min-height:100vh;
+}
+html,body{cursor:var(--seta);}
+a,button{cursor:var(--toque); font-family:inherit;}
+img{max-width:100%; display:block;}
+:focus-visible{outline:3px solid var(--roxo); outline-offset:3px; border-radius:10px;}
+h1,h2,h3{font-family:var(--titulo); font-weight:600; margin:0; line-height:1.15;}
+
+.folha{width:100%; max-width:760px; margin:0 auto; padding:22px 20px 48px;}
+
+/* ---------- barra do idioma ---------- */
+.barra-idioma{display:flex; justify-content:flex-end; margin-bottom:18px;}
+.troca-idioma{
+  display:inline-flex; padding:3px; gap:3px; background:var(--branco);
+  border:var(--borda-p); border-radius:999px;
+}
+.troca-idioma button{
+  border:0; background:none; color:var(--tinta-suave);
+  font-family:var(--titulo); font-weight:600; font-size:.74rem; letter-spacing:.06em;
+  padding:5px 13px; border-radius:999px;
+}
+.troca-idioma button[aria-pressed="true"]{background:var(--magenta); color:#fff;}
+
+/* ---------- topo ---------- */
+.topo{text-align:center; margin-bottom:34px;}
+.retrato{
+  width:132px; height:132px; margin:0 auto 18px; border-radius:50%;
+  overflow:hidden; border:5px solid var(--roxo);
+  background:linear-gradient(150deg, var(--magenta-claro), var(--roxo));
+}
+.retrato img{width:100%; height:100%; object-fit:cover; object-position:50% 28%;}
+.topo h1{font-size:2.05rem;}
+.topo h1 span{color:var(--magenta);}
+.selo{
+  display:inline-block; margin:12px 0 0; padding:5px 14px;
+  background:var(--lima); border:var(--borda-p); border-radius:999px;
+  font-family:var(--titulo); font-weight:600; font-size:.74rem;
+  letter-spacing:.1em; text-transform:uppercase;
+}
+.chamada{
+  margin:18px auto 0; max-width:30ch; font-family:var(--titulo);
+  font-weight:500; font-size:1.18rem; line-height:1.3; color:var(--roxo);
+}
+.onde{
+  margin:10px 0 0; font-size:.78rem; letter-spacing:.1em;
+  text-transform:uppercase; color:var(--tinta-suave);
+}
+
+/* ---------- blocos ---------- */
+.bloco{
+  background:var(--branco); border:var(--borda); border-radius:var(--raio);
+  box-shadow:var(--sombra); padding:22px 20px; margin-bottom:26px;
+}
+.rotulo{
+  display:block; font-family:var(--titulo); font-weight:600; font-size:.74rem;
+  letter-spacing:.14em; text-transform:uppercase; color:var(--roxo);
+  margin:0 0 12px;
+}
+.bloco p{margin:0; font-size:.98rem;}
+
+/* ---------- total de views ---------- */
+.total{text-align:center; background:var(--magenta); color:#fff;}
+.total .rotulo{color:#ffd9ec;}
+.total b{
+  display:block; font-family:var(--titulo); font-weight:700;
+  font-size:3.1rem; line-height:1;
+}
+.total p{margin-top:6px; font-size:.92rem; color:#ffe6f3;}
+
+/* ---------- vídeos ---------- */
+.grade-videos{
+  display:grid; grid-template-columns:repeat(auto-fill, minmax(150px, 1fr));
+  gap:14px;
+}
+.video{
+  display:block; text-decoration:none; color:inherit;
+  border:var(--borda); border-radius:var(--raio-p); overflow:hidden;
+  background:var(--branco); box-shadow:3px 3px 0 var(--tinta);
+  transition:transform .12s ease, box-shadow .12s ease;
+}
+.video:hover{transform:translate(-2px,-2px); box-shadow:5px 5px 0 var(--tinta);}
+.capa{
+  position:relative; aspect-ratio:9/16; background:
+    linear-gradient(150deg, var(--magenta-claro), var(--roxo));
+  display:flex; align-items:center; justify-content:center;
+}
+.capa img{width:100%; height:100%; object-fit:cover;}
+.capa .vazio{
+  font-family:var(--titulo); font-weight:600; font-size:.72rem;
+  color:#fff; letter-spacing:.08em; text-transform:uppercase; text-align:center;
+  padding:0 10px;
+}
+.play{
+  position:absolute; left:50%; top:50%; transform:translate(-50%,-50%);
+  width:40px; height:40px; border-radius:50%; background:rgba(255,255,255,.92);
+  border:var(--borda-p); display:flex; align-items:center; justify-content:center;
+}
+.play::after{
+  content:""; width:0; height:0; margin-left:3px;
+  border-left:12px solid var(--tinta);
+  border-top:7px solid transparent; border-bottom:7px solid transparent;
+}
+.video-info{padding:9px 11px 11px;}
+.video-info b{font-family:var(--titulo); font-weight:600; font-size:.86rem; display:block;}
+.video-info .views{
+  display:inline-block; margin-top:5px; padding:2px 9px;
+  background:var(--lima); border:var(--borda-p); border-radius:999px;
+  font-family:var(--titulo); font-weight:600; font-size:.72rem;
+}
+
+/* ---------- apps ---------- */
+.lista-apps{display:grid; gap:14px;}
+.app{
+  display:flex; gap:14px; align-items:flex-start; text-decoration:none; color:inherit;
+  border:var(--borda); border-radius:var(--raio-p); background:var(--branco);
+  box-shadow:3px 3px 0 var(--tinta); padding:13px 15px;
+  transition:transform .12s ease, box-shadow .12s ease;
+}
+.app:hover{transform:translate(-2px,-2px); box-shadow:5px 5px 0 var(--tinta);}
+.logo-app{
+  flex:0 0 52px; width:52px; height:52px; border-radius:13px; overflow:hidden;
+  border:var(--borda-p); background:var(--magenta-claro);
+  display:flex; align-items:center; justify-content:center;
+  font-family:var(--titulo); font-weight:700; font-size:1.3rem; color:var(--tinta);
+}
+.logo-app img{width:100%; height:100%; object-fit:cover;}
+.app-info b{font-family:var(--titulo); font-weight:600; font-size:1.02rem; display:block;}
+.app-info small{display:block; color:var(--tinta-suave); font-size:.86rem; margin-top:2px;}
+.app-info .elogio{
+  margin-top:7px; font-size:.88rem; font-style:italic; color:var(--roxo);
+}
+.app-info .views-app{
+  display:inline-block; margin-top:7px; padding:2px 9px;
+  background:var(--lima); border:var(--borda-p); border-radius:999px;
+  font-family:var(--titulo); font-weight:600; font-size:.72rem; font-style:normal;
+}
+
+/* ---------- contato ---------- */
+.botao-grande{
+  display:flex; align-items:center; gap:13px; text-decoration:none; color:inherit;
+  background:var(--magenta); color:#fff; border:var(--borda); border-radius:var(--raio-p);
+  box-shadow:var(--sombra); padding:14px 16px; margin-bottom:12px;
+  transition:transform .12s ease, box-shadow .12s ease;
+}
+.botao-grande:hover{transform:translate(-2px,-2px); box-shadow:7px 7px 0 var(--tinta);}
+.botao-grande.claro{background:var(--branco); color:var(--tinta);}
+.selo-botao{
+  flex:0 0 38px; width:38px; height:38px; border-radius:11px; background:var(--lima);
+  border:var(--borda-p); display:flex; align-items:center; justify-content:center;
+  color:var(--tinta);
+}
+.botao-grande b{display:block; font-family:var(--titulo); font-weight:600; font-size:1rem;}
+.botao-grande small{display:block; font-size:.82rem; opacity:.9;}
+
+.rodape{
+  text-align:center; margin-top:28px; font-size:.78rem; color:var(--tinta-suave);
+}
+
+@media (max-width:420px){
+  .topo h1{font-size:1.72rem;}
+  .total b{font-size:2.5rem;}
+}
+</style>
+</head>
+<body>
+
+<main class="folha">
+
+  <div class="barra-idioma">
+    <div class="troca-idioma" role="group" aria-label="Idioma / Language">
+      <button type="button" data-idioma="pt" aria-pressed="true">PT</button>
+      <button type="button" data-idioma="en" aria-pressed="false">EN</button>
+    </div>
+  </div>
+
+  <div class="topo">
+    <div class="retrato"><img src="/foto-sobre.jpg" alt="Emellyn Cracco"></div>
+    <h1>Emellyn <span>Cracco</span></h1>
+    <p class="selo" data-t="selo">UGC para aplicativos</p>
+    <p class="chamada" id="chamada"></p>
+    <p class="onde" data-t="onde">Curitiba, Brasil · trabalho remoto</p>
+  </div>
+
+  <!-- sobre -->
+  <section class="bloco">
+    <span class="rotulo" data-t="rot_sobre">Sobre mim</span>
+    <p id="sobre"></p>
+  </section>
+
+  <!-- total de views: só aparece quando você preencher o número no painel -->
+  <section class="bloco total" id="blocoTotal" hidden>
+    <span class="rotulo" data-t="rot_total">Views geradas</span>
+    <b id="totalNumero"></b>
+    <p id="totalTexto"></p>
+  </section>
+
+  <!-- vídeos -->
+  <section class="bloco" id="blocoVideos">
+    <span class="rotulo" data-t="rot_videos">Meus vídeos para apps</span>
+    <div class="grade-videos" id="gradeVideos"></div>
+    <p id="semVideos" hidden data-t="sem_videos">Os vídeos entram aqui assim que eu subir.</p>
+  </section>
+
+  <!-- apps -->
+  <section class="bloco" id="blocoApps" hidden>
+    <span class="rotulo" data-t="rot_apps">Apps com que eu trabalho</span>
+    <div class="lista-apps" id="listaApps"></div>
+  </section>
+
+  <!-- contato -->
+  <section>
+    <span class="rotulo" data-t="rot_contato">Contato</span>
+    <p class="chamada" id="convite" style="margin:0 0 14px; max-width:none; font-size:1rem;"></p>
+
+    <a class="botao-grande" id="btnWhats"
+       href="https://wa.me/5541987260906" target="_blank" rel="noopener" data-clique="Tech WhatsApp">
+      <span class="selo-botao" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="width:20px;height:20px"><path d="M20 12a8 8 0 0 1-11.9 7L4 20l1.1-4A8 8 0 1 1 20 12Z"/></svg>
+      </span>
+      <span>
+        <b data-t="whats_t">Falar comigo no WhatsApp</b>
+        <small data-t="whats_s">Respondo no mesmo dia</small>
+      </span>
+    </a>
+
+    <a class="botao-grande claro" href="mailto:contato@emycracco.com.br" data-clique="Tech e-mail">
+      <span class="selo-botao" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="width:20px;height:20px"><rect x="2.5" y="5" width="19" height="14" rx="3"/><path d="m3.5 7 8.5 6 8.5-6"/></svg>
+      </span>
+      <span>
+        <b data-t="mail_t">Me mandar um e-mail</b>
+        <small>contato@emycracco.com.br</small>
+      </span>
+    </a>
+  </section>
+
+  <p class="rodape">Emellyn Cracco · Curitiba · <span id="ano"></span></p>
+
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="/js/banco.js"></script>
+<script>
+const pegar = (s) => document.querySelector(s);
+const pegarTodos = (s) => Array.from(document.querySelectorAll(s));
+const seguro = (v) => String(v == null ? "" : v)
+  .replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")
+  .replace(/"/g,"&quot;").replace(/'/g,"&#39;");
+
+pegar("#ano").textContent = new Date().getFullYear();
+
+/* =========================================================
+   OS DOIS IDIOMAS
+
+   O que está escrito fixo na página (rótulos, botões) mora
+   aqui embaixo. O que você escreve no painel (sobre mim,
+   chamada, elogios dos apps) vem do banco, já nos dois.
+   ========================================================= */
+const PALAVRAS = {
+  pt:{
+    selo:"UGC para aplicativos",
+    onde:"Curitiba, Brasil · trabalho remoto",
+    rot_sobre:"Sobre mim",
+    rot_total:"Views geradas",
+    rot_videos:"Meus vídeos para apps",
+    rot_apps:"Apps com que eu trabalho",
+    rot_contato:"Contato",
+    sem_videos:"Os vídeos entram aqui assim que eu subir.",
+    whats_t:"Falar comigo no WhatsApp",
+    whats_s:"Respondo no mesmo dia",
+    mail_t:"Me mandar um e-mail",
+    ver:"Ver conta no TikTok",
+    titulo:"Emellyn Cracco | UGC para aplicativos"
+  },
+  en:{
+    selo:"UGC for apps",
+    onde:"Curitiba, Brazil · working remotely",
+    rot_sobre:"About me",
+    rot_total:"Views generated",
+    rot_videos:"My videos for apps",
+    rot_apps:"Apps I work with",
+    rot_contato:"Get in touch",
+    sem_videos:"The videos go up here as soon as I upload them.",
+    whats_t:"Message me on WhatsApp",
+    whats_s:"I reply the same day",
+    mail_t:"Send me an email",
+    ver:"See the TikTok account",
+    titulo:"Emellyn Cracco | UGC for apps"
+  }
+};
+
+let idioma = "pt";
+let TEXTOS = {};     /* o que veio da tabela tech_textos */
+let APPS = [];
+let VIDEOS = [];
+
+function escolherIdioma(novo){
+  idioma = (novo === "en") ? "en" : "pt";
+  try{ localStorage.setItem("idioma:tech", idioma); }catch(e){}
+  document.documentElement.lang = (idioma === "en") ? "en" : "pt-BR";
+  document.title = PALAVRAS[idioma].titulo;
+
+  pegarTodos(".troca-idioma button").forEach(b => {
+    b.setAttribute("aria-pressed", String(b.dataset.idioma === idioma));
+  });
+  pegarTodos("[data-t]").forEach(el => {
+    const palavra = PALAVRAS[idioma][el.dataset.t];
+    if(palavra) el.textContent = palavra;
+  });
+
+  mostrarTextos();
+  mostrarApps();
+}
+
+/* o texto da chave, no idioma de agora, caindo para o outro
+   se aquele idioma ainda estiver vazio no painel */
+function texto(chave){
+  const linha = TEXTOS[chave];
+  if(!linha) return "";
+  const aqui  = idioma === "en" ? linha.valor_en : linha.valor_pt;
+  const outro = idioma === "en" ? linha.valor_pt : linha.valor_en;
+  return (aqui && aqui.trim()) ? aqui : (outro || "");
+}
+
+function mostrarTextos(){
+  pegar("#chamada").textContent = texto("chamada");
+  pegar("#sobre").textContent   = texto("sobre");
+  pegar("#convite").textContent = texto("convite");
+
+  const numero = texto("total_numero").trim();
+  pegar("#blocoTotal").hidden = !numero;
+  pegar("#totalNumero").textContent = numero;
+  pegar("#totalTexto").textContent  = texto("total_views");
+}
+
+/* ---------- vídeos ---------- */
+function codigoDoYoutube(link){
+  const achou = String(link || "").match(/(?:shorts\/|live\/|embed\/|youtu\.be\/|[?&]v=)([A-Za-z0-9_-]{6,})/);
+  return achou ? achou[1] : "";
+}
+
+function mostrarVideos(){
+  const grade = pegar("#gradeVideos");
+  pegar("#semVideos").hidden = VIDEOS.length > 0;
+  grade.innerHTML = VIDEOS.map(v => {
+    const codigo = codigoDoYoutube(v.link);
+    const endereco = v.capa || (codigo ? "https://i.ytimg.com/vi/" + codigo + "/oardefault.jpg" : "");
+    const capa = endereco
+      ? '<img src="' + seguro(endereco) + '" alt="" loading="lazy">'
+      : '<span class="vazio">vídeo 9:16</span>';
+    const views = (v.views || "").trim()
+      ? '<span class="views">' + seguro(v.views) + '</span>' : "";
+    const titulo = (v.titulo || "").trim()
+      ? '<b>' + seguro(v.titulo) + '</b>' : "";
+    const miolo = '<div class="capa">' + capa + '<span class="play" aria-hidden="true"></span></div>' +
+      (titulo || views ? '<div class="video-info">' + titulo + views + '</div>' : "");
+    return v.link
+      ? '<a class="video" href="' + seguro(v.link) + '" target="_blank" rel="noopener" data-clique="Tech video">' + miolo + '</a>'
+      : '<div class="video">' + miolo + '</div>';
+  }).join("");
+}
+
+/* ---------- apps ---------- */
+function mostrarApps(){
+  pegar("#blocoApps").hidden = APPS.length === 0;
+  pegar("#listaApps").innerHTML = APPS.map(a => {
+    const nome = seguro(a.nome || "");
+    const logo = (a.logo || "").trim()
+      ? '<img src="' + seguro(a.logo) + '" alt="">'
+      : seguro((a.nome || "?").trim().charAt(0).toUpperCase());
+    const elogio = idioma === "en" ? (a.elogio_en || a.elogio_pt) : (a.elogio_pt || a.elogio_en);
+    const linhaElogio = (elogio || "").trim()
+      ? '<p class="elogio">&ldquo;' + seguro(elogio) + '&rdquo;</p>' : "";
+    const views = (a.views || "").trim()
+      ? '<span class="views-app">' + seguro(a.views) + '</span>' : "";
+    const onde = a.link ? '<small>' + PALAVRAS[idioma].ver + '</small>' : "";
+    const miolo =
+      '<span class="logo-app">' + logo + '</span>' +
+      '<span class="app-info"><b>' + nome + '</b>' + onde + linhaElogio + views + '</span>';
+    return a.link
+      ? '<a class="app" href="' + seguro(a.link) + '" target="_blank" rel="noopener" data-clique="Tech app ' + nome + '">' + miolo + '</a>'
+      : '<div class="app">' + miolo + '</div>';
+  }).join("");
+}
+
+/* =========================================================
+   BUSCAR NO BANCO
+   Se o banco não responder, a página continua de pé: fica
+   com os textos de reserva e sem as listas.
+   ========================================================= */
+const RESERVA = {
+  chamada:{ valor_pt:"Conteúdo que faz o seu aplicativo ser baixado",
+            valor_en:"Content that gets your app downloaded" },
+  sobre:{ valor_pt:"Criadora de conteúdo UGC em Curitiba, no Brasil, gravando para marcas e aplicativos.",
+          valor_en:"UGC creator based in Curitiba, Brazil, making content for brands and apps." },
+  convite:{ valor_pt:"Quer um vídeo assim para o seu aplicativo? Me chama.",
+            valor_en:"Want content like this for your app? Text me." },
+  total_numero:{ valor_pt:"", valor_en:"" },
+  total_views:{ valor_pt:"de views somadas no TikTok e no Instagram",
+                valor_en:"views across TikTok and Instagram" }
+};
+
+async function buscarTudo(){
+  TEXTOS = Object.assign({}, RESERVA);
+  if(window.sb){
+    try{
+      const t = await window.sb.from("tech_textos").select("*");
+      if(t.data) t.data.forEach(l => { TEXTOS[l.chave] = l; });
+    }catch(e){}
+    try{
+      const v = await window.sb.from("tech_videos").select("*")
+        .eq("visivel", true).order("ordem", { ascending:true });
+      if(v.data) VIDEOS = v.data;
+    }catch(e){}
+    try{
+      const a = await window.sb.from("tech_apps").select("*")
+        .eq("visivel", true).order("ordem", { ascending:true });
+      if(a.data) APPS = a.data;
+    }catch(e){}
+  }
+  mostrarTextos();
+  mostrarVideos();
+  mostrarApps();
+}
+
+/* =========================================================
+   CONTADOR
+   Conta a abertura da página e o clique em cada botão, na
+   mesma tabela de visitas das outras páginas. Nada que
+   identifique ninguém é guardado.
+   ========================================================= */
+function ehRoboOuTeste(){
+  const nome = navigator.userAgent || "";
+  if(/bot|crawl|spider|slurp|bingpreview|headless|lighthouse|pingdom|monitor|scanner|curl|wget|python-requests|facebookexternalhit|whatsapp|telegram/i.test(nome)) return true;
+  if(navigator.webdriver === true) return true;
+  const local = ["localhost","127.0.0.1","[::1]",""];
+  return location.protocol === "file:" || local.includes(location.hostname);
+}
+
+async function anotar(oQue){
+  if(!window.sb || ehRoboOuTeste()) return;
+  try{
+    const agora = new Date();
+    const data = agora.getFullYear() + "-" +
+      String(agora.getMonth()+1).padStart(2,"0") + "-" +
+      String(agora.getDate()).padStart(2,"0");
+    let origem = "direto";
+    if(document.referrer){
+      try{
+        const host = new URL(document.referrer).hostname.replace("www.","");
+        if(host && host !== location.hostname) origem = host;
+      }catch(e){}
+    }
+    await window.sb.from("visitas").insert({ data, pagina: oQue, origem });
+  }catch(e){}
+}
+
+(function contarAbertura(){
+  if(ehRoboOuTeste()) return;
+  try{
+    const chave = "ultimaVisita:tech";
+    const ultima = Number(localStorage.getItem(chave) || 0);
+    if(Date.now() - ultima < 30*60*1000) return;
+    localStorage.setItem(chave, String(Date.now()));
+  }catch(e){}
+  anotar("/tech");
+})();
+
+document.addEventListener("click", (e) => {
+  const alvo = e.target.closest("[data-clique]");
+  if(alvo) anotar("clique: " + alvo.dataset.clique);
+});
+
+/* ---------- ligar o botão do idioma ---------- */
+pegarTodos(".troca-idioma button").forEach(b => {
+  b.addEventListener("click", () => escolherIdioma(b.dataset.idioma));
+});
+
+/* idioma de partida: o que a pessoa escolheu da última vez;
+   se for a primeira visita, o idioma do navegador dela */
+(function idiomaDePartida(){
+  let inicial = "";
+  try{ inicial = localStorage.getItem("idioma:tech") || ""; }catch(e){}
+  if(!inicial){
+    const navegador = (navigator.language || "pt").toLowerCase();
+    inicial = navegador.startsWith("pt") ? "pt" : "en";
+  }
+  escolherIdioma(inicial);
+})();
+
+buscarTudo();
+</script>
+</body>
+</html>
