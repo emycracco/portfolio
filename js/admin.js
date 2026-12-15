@@ -4973,12 +4973,11 @@ function formularioRotina(dia){
           <input id="rt-titulo" placeholder="Ex: Curadoria" value="${seguro(r.titulo)}">
         </div>
         <div class="campo largo"><label>O passo a passo</label>
-          <div id="listaPassos" class="lista-passos"></div>
+          <div id="listaPassos" class="blocos-rotina"></div>
           <div class="acoes-passos">
-            <button type="button" class="btn btn-simples" id="addTarefa">${ICONE.mais} Tarefa</button>
-            <button type="button" class="btn btn-simples" id="addTitulo">${ICONE.mais} Título de seção</button>
+            <button type="button" class="btn btn-simples" id="addSecao">${ICONE.mais} Seção</button>
           </div>
-          <p class="dica-fonte" style="margin:8px 0 0">Tarefa vira um check. Título de seção só separa as partes, tipo "Gump", "Pole".</p>
+          <p class="dica-fonte" style="margin:8px 0 0">Cada tarefa vira um check. A seção só agrupa as tarefas, tipo "Gump", "PicsArt", "Pole" — e sobe e desce inteira, com as tarefas dela.</p>
         </div>
       </div>
       <div class="acoes-janela">
@@ -4990,60 +4989,120 @@ function formularioRotina(dia){
 
   const lista = pegar("#listaPassos");
 
-  function linhaDePasso(tipo, texto){
+  /* Uma tarefa: o check, o texto e os botões de mexer. */
+  function novaTarefa(texto){
     const div = document.createElement("div");
-    div.className = "passo-linha" + (tipo === "titulo" ? " eh-titulo" : "");
-    div.dataset.tipo = tipo;
+    div.className = "tarefa-linha";
     div.innerHTML = `
-      <span class="passo-marca">${tipo === "titulo" ? "seção" : ICONE.certo}</span>
-      <input class="passo-campo" value="${seguro(texto)}"
-             placeholder="${tipo === "titulo" ? "Nome da seção, ex: Gump" : "O que fazer"}">
-      <span class="passo-botoes">
-        <button type="button" class="icone-btn" data-mover="-1" aria-label="Subir">${ICONE.subir}</button>
-        <button type="button" class="icone-btn" data-mover="1" aria-label="Descer">${ICONE.baixar}</button>
-        <button type="button" class="icone-btn apagar" data-tirar="1" aria-label="Apagar">${ICONE.lixo}</button>
+      <span class="tarefa-marca">${ICONE.certo}</span>
+      <input class="tarefa-campo" value="${seguro(texto || "")}" placeholder="O que fazer">
+      <span class="tarefa-botoes">
+        <button type="button" class="icone-btn" data-mexer="-1" aria-label="Subir">${ICONE.subir}</button>
+        <button type="button" class="icone-btn" data-mexer="1" aria-label="Descer">${ICONE.baixar}</button>
+        <button type="button" class="icone-btn apagar" data-tirar-tarefa="1" aria-label="Apagar">${ICONE.lixo}</button>
       </span>`;
     return div;
   }
 
-  function por(tipo, texto, focar){
-    const div = linhaDePasso(tipo, texto || "");
-    lista.appendChild(div);
-    if(focar) div.querySelector(".passo-campo").focus();
+  /* Um bloco: a seção com as tarefas dela dentro. Sem nome, é o bloco
+     solto do começo, para as tarefas que não estão em seção nenhuma. */
+  function novoBloco(nome, comNome){
+    const div = document.createElement("div");
+    div.className = "bloco-rotina" + (comNome ? "" : " solto");
+    div.innerHTML = `
+      ${comNome ? `
+        <div class="bloco-topo">
+          <span class="bloco-marca">seção</span>
+          <input class="bloco-nome" value="${seguro(nome || "")}" placeholder="Nome da seção, ex: PicsArt">
+          <span class="bloco-botoes">
+            <button type="button" class="icone-btn" data-mexer-bloco="-1" aria-label="Subir a seção">${ICONE.subir}</button>
+            <button type="button" class="icone-btn" data-mexer-bloco="1" aria-label="Descer a seção">${ICONE.baixar}</button>
+            <button type="button" class="icone-btn apagar" data-tirar-bloco="1" aria-label="Apagar a seção">${ICONE.lixo}</button>
+          </span>
+        </div>` : ""}
+      <div class="bloco-tarefas"></div>
+      <button type="button" class="btn-mini add-tarefa">${ICONE.mais} Tarefa</button>`;
+    return div;
   }
 
-  passosDaRotina(r.passos).forEach(p => por(p.tipo === "titulo" ? "titulo" : "passo", p.texto));
-  if(!lista.children.length) por("passo", "");
+  function porBloco(nome, comNome, focar){
+    const bloco = novoBloco(nome, comNome);
+    lista.appendChild(bloco);
+    if(focar){
+      const campo = bloco.querySelector(".bloco-nome");
+      if(campo) campo.focus();
+    }
+    return bloco;
+  }
 
-  pegar("#addTarefa").addEventListener("click", () => por("passo", "", true));
-  pegar("#addTitulo").addEventListener("click", () => por("titulo", "", true));
+  /* monta o que já está salvo: um bloco solto no começo, depois um por seção */
+  let atual = porBloco("", false);
+  passosDaRotina(r.passos).forEach(p => {
+    if(p.tipo === "titulo") atual = porBloco(p.texto, true);
+    else atual.querySelector(".bloco-tarefas").appendChild(novaTarefa(p.texto));
+  });
+
+  /* o bloco solto só fica se tiver alguma coisa dentro */
+  const solto = lista.querySelector(".bloco-rotina.solto");
+  if(solto && !solto.querySelector(".tarefa-linha") && lista.children.length > 1) solto.remove();
+
+  pegar("#addSecao").addEventListener("click", () => porBloco("", true, true));
 
   lista.addEventListener("click", (ev) => {
     const botao = ev.target.closest("button");
     if(!botao) return;
-    const linha = botao.closest(".passo-linha");
-    if(!linha) return;
-    if(botao.dataset.tirar){
-      linha.remove();
-      if(!lista.children.length) por("passo", "");
+    const bloco = botao.closest(".bloco-rotina");
+    if(!bloco) return;
+
+    if(botao.classList.contains("add-tarefa")){
+      const caixa = bloco.querySelector(".bloco-tarefas");
+      const nova = novaTarefa("");
+      caixa.appendChild(nova);
+      nova.querySelector(".tarefa-campo").focus();
       return;
     }
-    const passo = Number(botao.dataset.mover);
-    if(passo === -1 && linha.previousElementSibling) lista.insertBefore(linha, linha.previousElementSibling);
-    if(passo === 1 && linha.nextElementSibling) lista.insertBefore(linha.nextElementSibling, linha);
+
+    if(botao.dataset.tirarBloco){
+      const quantas = bloco.querySelectorAll(".tarefa-linha").length;
+      const nome = (bloco.querySelector(".bloco-nome") || {}).value || "esta seção";
+      if(quantas && !confirm('Apagar a seção "' + nome + '" e as ' + quantas + " tarefa" + (quantas === 1 ? "" : "s") + " dela?")) return;
+      bloco.remove();
+      if(!lista.children.length) porBloco("", false);
+      return;
+    }
+
+    if(botao.dataset.mexerBloco){
+      const passo = Number(botao.dataset.mexerBloco);
+      if(passo === -1 && bloco.previousElementSibling) lista.insertBefore(bloco, bloco.previousElementSibling);
+      if(passo === 1 && bloco.nextElementSibling) lista.insertBefore(bloco.nextElementSibling, bloco);
+      return;
+    }
+
+    const linha = botao.closest(".tarefa-linha");
+    if(!linha) return;
+    const caixa = linha.parentElement;
+
+    if(botao.dataset.tirarTarefa){ linha.remove(); return; }
+
+    const passo = Number(botao.dataset.mexer);
+    if(passo === -1 && linha.previousElementSibling) caixa.insertBefore(linha, linha.previousElementSibling);
+    if(passo === 1 && linha.nextElementSibling) caixa.insertBefore(linha.nextElementSibling, linha);
   });
 
   pegar("#cancelarRotina").addEventListener("click", fecharJanela);
   pegar("#formRotina").addEventListener("submit", async (e) => {
     e.preventDefault();
-    const texto = Array.from(lista.children)
-      .map(div => {
-        const valor = div.querySelector(".passo-campo").value.trim();
-        if(!valor) return "";
-        return div.dataset.tipo === "titulo" ? "## " + valor : valor;
-      })
-      .filter(Boolean)
-      .join("\n");
+    const pedacos = [];
+    Array.from(lista.children).forEach(bloco => {
+      const campoNome = bloco.querySelector(".bloco-nome");
+      const nome = campoNome ? campoNome.value.trim() : "";
+      if(nome) pedacos.push("## " + nome);
+      Array.from(bloco.querySelectorAll(".tarefa-campo")).forEach(c => {
+        const valor = c.value.trim();
+        if(valor) pedacos.push(valor);
+      });
+    });
+    const texto = pedacos.join("\n");
 
     const linha = {
       dia,
