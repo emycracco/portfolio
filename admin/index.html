@@ -979,7 +979,17 @@ tr.chegou-agora td:first-child{box-shadow:inset 4px 0 0 var(--lima);}
 .passos-rotina .passo input{width:17px; height:17px; margin-top:2px; flex:none; accent-color:var(--magenta);}
 .passos-rotina .passo.feito span{text-decoration:line-through; color:var(--tinta-suave);}
 .itens-do-dia{list-style:none; margin:0; padding:0;}
+.itens-do-dia li{display:flex; align-items:center; gap:7px;}
 .itens-do-dia li + li{margin-top:7px;}
+.vezinho{
+  flex:none; width:30px; height:30px; display:inline-flex; align-items:center; justify-content:center;
+  border:2px solid var(--tinta); border-radius:8px; background:#fff; color:transparent; cursor:pointer; padding:0;
+}
+.vezinho svg{width:15px; height:15px;}
+.vezinho:hover{background:var(--rosa-claro); color:var(--tinta-suave);}
+.vezinho.marcado{background:var(--lima); color:var(--tinta);}
+.itens-do-dia li.feito .linha-titulo{text-decoration:line-through; color:var(--tinta-suave);}
+.col-item.feito{text-decoration:line-through; opacity:.65;}
 .linha-do-dia{
   display:flex; flex-wrap:wrap; align-items:center; gap:8px; width:100%; text-align:left;
   padding:9px 11px; border:2px solid var(--tinta); border-radius:var(--raio-p);
