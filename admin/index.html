@@ -990,6 +990,10 @@ tr.chegou-agora td:first-child{box-shadow:inset 4px 0 0 var(--lima);}
 .vezinho.marcado{background:var(--lima); color:var(--tinta);}
 .itens-do-dia li.feito .linha-titulo{text-decoration:line-through; color:var(--tinta-suave);}
 .col-item.feito{text-decoration:line-through; opacity:.65;}
+.escolher-onde{display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; margin-top:4px;}
+.escolher-onde .btn{flex-direction:column; align-items:flex-start; gap:2px; padding:12px 14px; height:auto; text-align:left;}
+.escolher-onde .btn small{font-size:.76rem; color:var(--tinta-suave); font-weight:400;}
+@media (max-width:620px){ .escolher-onde{grid-template-columns:minmax(0,1fr);} }
 .linha-do-dia{
   display:flex; flex-wrap:wrap; align-items:center; gap:8px; width:100%; text-align:left;
   padding:9px 11px; border:2px solid var(--tinta); border-radius:var(--raio-p);
