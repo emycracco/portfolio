@@ -187,7 +187,8 @@ const estado = {
   semana: inicioDaSemana(new Date()), filtroConteudo: "Todos",
   /* a aba Rotina de treino: a semana é o padrão, o mês é a outra visão */
   /* a aba Minha semana */
-  semanaMinha: new Date(), diaMinhaSemana: "",
+  semanaMinha: inicioNoDomingo(new Date()), diaMinhaSemana: "",
+  bancoAberto: false, temaIdeia: "",
   visaoTreino: "semana", semanaTreino: inicioDaSemana(new Date()), mesTreino: new Date(),
   /* a aba Calendário: mês é o padrão, semana é a outra visão */
   visaoAgenda: "mes", semanaAgenda: inicioDaSemana(new Date()),
@@ -320,7 +321,7 @@ async function carregarTudo(){
   estado.faltando = [];
   estado.sessaoExpirou = false;
   const [videos, marcas, calendario, campanhas, marcados, visitas, cupons, conteudos, envios, optout, cabelo, links, treinos,
-         techApps, techVideos, techTextos, rotina] = await Promise.all([
+         techApps, techVideos, techTextos, rotina, ideias] = await Promise.all([
     lerTabela("videos", "ordem", true),
     lerTabela("marcas", "criado_em", false),
     lerTabela("calendario", "data", true),
@@ -337,9 +338,11 @@ async function carregarTudo(){
     lerTabela("tech_apps", "ordem", true),
     lerTabela("tech_videos", "ordem", true),
     lerTabela("tech_textos", "chave", true),
-    lerTabela("rotina_semana", "dia", true)
+    lerTabela("rotina_semana", "dia", true),
+    lerTabela("ideias", "criado_em", true)
   ]);
   estado.dados.rotina_semana = rotina;
+  estado.dados.ideias = ideias;
   estado.dados.tech_apps = techApps;
   estado.dados.tech_videos = techVideos;
   estado.dados.tech_textos = techTextos;
@@ -4498,8 +4501,19 @@ function inicioNoDomingo(d){
   return x;
 }
 
+/* O domingo da semana a que um dia pertence. Os checks da rotina são
+   guardados por esse domingo, então eles não mudam quando a grade desliza. */
+function domingoDe(iso){
+  const d = new Date(iso + "T00:00:00");
+  d.setDate(d.getDate() - d.getDay());
+  return paraISO(d);
+}
+
+/* Sete dias a partir de onde a janela está. A setinha de semana anda 7,
+   a de dia anda 1, e "Esta semana" volta a começar no domingo. */
 function diasDaMinhaSemana(){
-  const inicio = inicioNoDomingo(estado.semanaMinha);
+  const base = estado.semanaMinha;
+  const inicio = new Date(base.getFullYear(), base.getMonth(), base.getDate());
   const lista = [];
   for(let i = 0; i < 7; i++){
     const d = new Date(inicio.getFullYear(), inicio.getMonth(), inicio.getDate() + i);
@@ -4610,7 +4624,7 @@ function desenharMinhaSemana(){
     if(!r) return;
     passosDaRotina(r.passos).filter(p => p.tipo === "passo").forEach(p => {
       totalPassos++;
-      if(marcados[chaveDoPasso(domingo, d.semana, p.i)]) feitos++;
+      if(marcados[chaveDoPasso(domingoDe(d.iso), d.semana, p.i)]) feitos++;
     });
   });
 
@@ -4642,6 +4656,7 @@ function desenharMinhaSemana(){
           </div>
         </div>
         ${painelDoDia(dias, domingo, hoje, marcados)}
+        ${bancoDeIdeias()}
       </div>
     </section>`;
 
@@ -4653,10 +4668,14 @@ function desenharMinhaSemana(){
   };
   /* a setinha de dia anda o dia aberto; se sair da semana, a semana vai junto */
   const andarDia = (quantos) => {
-    const d = new Date(diaEscolhido() + "T00:00:00");
-    d.setDate(d.getDate() + quantos);
-    estado.diaMinhaSemana = paraISO(d);
-    estado.semanaMinha = d;
+    const escolhido = new Date(diaEscolhido() + "T00:00:00");
+    escolhido.setDate(escolhido.getDate() + quantos);
+
+    const base = new Date(estado.semanaMinha);
+    base.setDate(base.getDate() + quantos);
+
+    estado.semanaMinha = base;
+    estado.diaMinhaSemana = paraISO(escolhido);
     desenharMinhaSemana();
   };
 
@@ -4665,19 +4684,20 @@ function desenharMinhaSemana(){
   pegar("#minhaDiaAnterior").addEventListener("click", () => andarDia(-1));
   pegar("#minhaDiaSeguinte").addEventListener("click", () => andarDia(1));
   pegar("#minhaSemanaHoje").addEventListener("click", () => {
-    estado.semanaMinha = new Date();
+    estado.semanaMinha = inicioNoDomingo(new Date());
     estado.diaMinhaSemana = hojeISO();
     desenharMinhaSemana();
   });
 
   ligarMinhaSemana();
+  ligarBancoDeIdeias();
 }
 
 /* Uma coluna da grade: o resumo do dia, para bater o olho na semana toda. */
 function colunaDoDia(d, domingo, hoje, marcados){
   const r = rotinaDoDia(d.semana);
   const soPassos = r ? passosDaRotina(r.passos).filter(p => p.tipo === "passo") : [];
-  const prontos = soPassos.filter(p => marcados[chaveDoPasso(domingo, d.semana, p.i)]).length;
+  const prontos = soPassos.filter(p => marcados[chaveDoPasso(domingoDe(d.iso), d.semana, p.i)]).length;
   const itens = itensDoDia(d.iso);
   const tudoFeito = soPassos.length > 0 && prontos === soPassos.length;
 
@@ -4729,7 +4749,7 @@ function painelDoDia(dias, domingo, hoje, marcados){
               ${passos.map(p => p.tipo === "titulo"
                 ? `<li class="passo-titulo">${seguro(p.texto)}</li>`
                 : (() => {
-                    const chave = chaveDoPasso(domingo, d.semana, p.i);
+                    const chave = chaveDoPasso(domingoDe(d.iso), d.semana, p.i);
                     const feito = !!marcados[chave];
                     return `<li class="passo${feito ? " feito" : ""}">
                       <label>
@@ -4801,6 +4821,119 @@ function ligarMinhaSemana(){
   }));
 }
 
+/* ------------------------------------------------------------
+   O BANCO DE IDEIAS
+   Um cantinho fechado no rodapé da aba. Só abre se você clicar.
+   Usar uma ideia cria o item no Calendário, no dia que está aberto,
+   e marca a ideia como usada, para ela sair da lista.
+   ------------------------------------------------------------ */
+function ideiasPorTema(){
+  const mapa = {};
+  (estado.dados.ideias || []).filter(i => !i.usada).forEach(i => {
+    const t = i.tema || "Extra";
+    (mapa[t] = mapa[t] || []).push(i);
+  });
+  return mapa;
+}
+
+function bancoDeIdeias(){
+  if(estado.faltando.some(f => String(f).includes("ideias"))) return "";
+  const mapa = ideiasPorTema();
+  const temas = Object.keys(mapa);
+  const quantas = temas.reduce((s,t) => s + mapa[t].length, 0);
+  const tema = temas.includes(estado.temaIdeia) ? estado.temaIdeia : (temas[0] || "");
+
+  return `
+    <details class="banco-ideias"${estado.bancoAberto ? " open" : ""}>
+      <summary>Banco de ideias <span class="quantas">${quantas}</span></summary>
+      <div class="banco-corpo">
+        ${temas.length ? `
+          <div class="temas-ideia">
+            ${temas.map(t => `<button class="btn-mini${t === tema ? " ligado" : ""}" data-temaideia="${seguro(t)}">${seguro(t)} · ${mapa[t].length}</button>`).join("")}
+          </div>
+          <ul class="lista-ideias">
+            ${(mapa[tema] || []).map(i => `
+              <li>
+                <span class="ideia-texto">${seguro(i.texto)}</span>
+                <span class="ideia-botoes">
+                  <button class="btn-mini" data-usarideia="${seguro(i.id)}">Usar neste dia</button>
+                  <button class="icone-btn" data-editarideia="${seguro(i.id)}" aria-label="Editar">${ICONE.lapis || ICONE.copiar}</button>
+                  <button class="icone-btn apagar" data-apagarideia="${seguro(i.id)}" aria-label="Apagar">${ICONE.lixo}</button>
+                </span>
+              </li>`).join("")}
+          </ul>` : `<p class="dica-fonte" style="margin:0">Nenhuma ideia guardada. Escreva a primeira aqui embaixo.</p>`}
+        <form id="novaIdeia" class="nova-ideia">
+          <input id="ni-texto" placeholder="Escrever uma ideia nova" autocomplete="off">
+          <input id="ni-tema" list="listaTemasIdeia" placeholder="Tema" value="${seguro(tema)}">
+          <datalist id="listaTemasIdeia">${temas.map(t => `<option value="${seguro(t)}">`).join("")}</datalist>
+          <button type="submit" class="btn btn-simples">Guardar</button>
+        </form>
+      </div>
+    </details>`;
+}
+
+function ligarBancoDeIdeias(){
+  const caixa = pegar(".banco-ideias");
+  if(caixa) caixa.addEventListener("toggle", () => { estado.bancoAberto = caixa.open; });
+
+  pegarTodos("[data-temaideia]").forEach(b => b.addEventListener("click", () => {
+    estado.temaIdeia = b.dataset.temaideia;
+    estado.bancoAberto = true;
+    desenharMinhaSemana();
+  }));
+
+  pegarTodos("[data-usarideia]").forEach(b => b.addEventListener("click", async () => {
+    const ideia = (estado.dados.ideias || []).find(x => String(x.id) === String(b.dataset.usarideia));
+    if(!ideia) return;
+    const dia = diaEscolhido();
+    if(!confirm('Pôr "' + ideia.texto + '" no Calendário do dia ' + dataBR(dia) + "?")) return;
+    const novo = { titulo: ideia.texto, marca:"", tipo:"gravar", data: dia, status:"a fazer", detalhe:"" };
+    if(!(await gravar("calendario", novo))) return;
+    await gravar("ideias", { usada:true, usada_em: dia }, ideia.id);
+    recado("Ideia posta no dia " + dataBR(dia) + ".");
+    await carregarTudo();
+    desenharMinhaSemana();
+  }));
+
+  pegarTodos("[data-editarideia]").forEach(b => b.addEventListener("click", async () => {
+    const ideia = (estado.dados.ideias || []).find(x => String(x.id) === String(b.dataset.editarideia));
+    if(!ideia) return;
+    const texto = prompt("Editar a ideia:", ideia.texto);
+    if(texto === null) return;
+    if(!texto.trim()){ recado("A ideia não pode ficar vazia.", true); return; }
+    if(await gravar("ideias", { texto: texto.trim() }, ideia.id)){
+      await carregarTudo();
+      desenharMinhaSemana();
+    }
+  }));
+
+  pegarTodos("[data-apagarideia]").forEach(b => b.addEventListener("click", async () => {
+    const ideia = (estado.dados.ideias || []).find(x => String(x.id) === String(b.dataset.apagarideia));
+    if(!ideia) return;
+    if(!confirm('Apagar a ideia "' + ideia.texto + '"?')) return;
+    if(await apagarLinha("ideias", ideia.id)){
+      recado("Ideia apagada.");
+      await carregarTudo();
+      desenharMinhaSemana();
+    }
+  }));
+
+  const forma = pegar("#novaIdeia");
+  if(forma) forma.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const texto = pegar("#ni-texto").value.trim();
+    const tema = pegar("#ni-tema").value.trim() || "Extra";
+    if(!texto){ recado("Escreva a ideia.", true); return; }
+    if(await gravar("ideias", { texto, tema })){
+      estado.temaIdeia = tema;
+      estado.bancoAberto = true;
+      recado("Ideia guardada.");
+      await carregarTudo();
+      desenharMinhaSemana();
+    }
+  });
+}
+
 /* Criar coisa nova sem sair da aba: você escolhe em qual calendário
    ela entra, e o formulário abre já com o dia certo. */
 function janelaNovoNoDia(iso){
@@ -4839,9 +4972,13 @@ function formularioRotina(dia){
         <div class="campo largo"><label for="rt-titulo">O nome deste dia</label>
           <input id="rt-titulo" placeholder="Ex: Curadoria" value="${seguro(r.titulo)}">
         </div>
-        <div class="campo largo"><label for="rt-passos">O passo a passo</label>
-          <textarea id="rt-passos" rows="16" placeholder="Uma tarefa por linha.&#10;Para separar em partes, comece a linha com ##:&#10;## Gump&#10;Separar os melhores ganchos.">${seguro(r.passos)}</textarea>
-          <p class="dica-fonte" style="margin:6px 0 0">Cada linha vira um check. Linha que começa com <b>##</b> vira subtítulo e não tem check.</p>
+        <div class="campo largo"><label>O passo a passo</label>
+          <div id="listaPassos" class="lista-passos"></div>
+          <div class="acoes-passos">
+            <button type="button" class="btn btn-simples" id="addTarefa">${ICONE.mais} Tarefa</button>
+            <button type="button" class="btn btn-simples" id="addTitulo">${ICONE.mais} Título de seção</button>
+          </div>
+          <p class="dica-fonte" style="margin:8px 0 0">Tarefa vira um check. Título de seção só separa as partes, tipo "Gump", "Pole".</p>
         </div>
       </div>
       <div class="acoes-janela">
@@ -4851,13 +4988,67 @@ function formularioRotina(dia){
     </form>
   `, true);
 
+  const lista = pegar("#listaPassos");
+
+  function linhaDePasso(tipo, texto){
+    const div = document.createElement("div");
+    div.className = "passo-linha" + (tipo === "titulo" ? " eh-titulo" : "");
+    div.dataset.tipo = tipo;
+    div.innerHTML = `
+      <span class="passo-marca">${tipo === "titulo" ? "seção" : ICONE.certo}</span>
+      <input class="passo-campo" value="${seguro(texto)}"
+             placeholder="${tipo === "titulo" ? "Nome da seção, ex: Gump" : "O que fazer"}">
+      <span class="passo-botoes">
+        <button type="button" class="icone-btn" data-mover="-1" aria-label="Subir">${ICONE.subir}</button>
+        <button type="button" class="icone-btn" data-mover="1" aria-label="Descer">${ICONE.baixar}</button>
+        <button type="button" class="icone-btn apagar" data-tirar="1" aria-label="Apagar">${ICONE.lixo}</button>
+      </span>`;
+    return div;
+  }
+
+  function por(tipo, texto, focar){
+    const div = linhaDePasso(tipo, texto || "");
+    lista.appendChild(div);
+    if(focar) div.querySelector(".passo-campo").focus();
+  }
+
+  passosDaRotina(r.passos).forEach(p => por(p.tipo === "titulo" ? "titulo" : "passo", p.texto));
+  if(!lista.children.length) por("passo", "");
+
+  pegar("#addTarefa").addEventListener("click", () => por("passo", "", true));
+  pegar("#addTitulo").addEventListener("click", () => por("titulo", "", true));
+
+  lista.addEventListener("click", (ev) => {
+    const botao = ev.target.closest("button");
+    if(!botao) return;
+    const linha = botao.closest(".passo-linha");
+    if(!linha) return;
+    if(botao.dataset.tirar){
+      linha.remove();
+      if(!lista.children.length) por("passo", "");
+      return;
+    }
+    const passo = Number(botao.dataset.mover);
+    if(passo === -1 && linha.previousElementSibling) lista.insertBefore(linha, linha.previousElementSibling);
+    if(passo === 1 && linha.nextElementSibling) lista.insertBefore(linha.nextElementSibling, linha);
+  });
+
   pegar("#cancelarRotina").addEventListener("click", fecharJanela);
   pegar("#formRotina").addEventListener("submit", async (e) => {
     e.preventDefault();
+    const texto = Array.from(lista.children)
+      .map(div => {
+        const valor = div.querySelector(".passo-campo").value.trim();
+        if(!valor) return "";
+        return div.dataset.tipo === "titulo" ? "## " + valor : valor;
+      })
+      .filter(Boolean)
+      .join("\n");
+
     const linha = {
       dia,
       titulo: pegar("#rt-titulo").value.trim(),
-      passos: pegar("#rt-passos").value.replace(/\r/g, "").trim()
+      passos: texto
     };
     if(!window.sb){ recado("Sem conexão com o banco.", true); return; }
     try{
