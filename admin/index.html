@@ -920,6 +920,79 @@ tr.chegou-agora td:first-child{box-shadow:inset 4px 0 0 var(--lima);}
   .prosp-palco{position:static;}
 }
 
+/* ---- aba Minha semana ---- */
+.grade-semana{
+  display:grid; grid-template-columns:repeat(7, minmax(132px, 1fr));
+  gap:8px; min-width:960px;
+}
+.col-dia{
+  display:flex; flex-direction:column; gap:6px; align-items:stretch; text-align:left;
+  min-height:150px; padding:10px 11px 12px;
+  border:2px solid var(--tinta); border-radius:var(--raio-p);
+  background:#fffdfe; font-family:inherit; color:var(--tinta); cursor:pointer;
+}
+.col-dia:hover{background:var(--rosa-claro);}
+.col-dia.hoje{border-color:var(--magenta);}
+.col-dia.escolhido{background:var(--rosa-claro); box-shadow:4px 4px 0 var(--tinta);}
+.col-topo{display:flex; align-items:baseline; justify-content:space-between; gap:6px;}
+.col-nome{font-size:.72rem; text-transform:uppercase; letter-spacing:.05em; color:var(--tinta-suave);}
+.col-num{font-family:"Fredoka",sans-serif; font-weight:600; font-size:1.1rem;}
+.col-dia.hoje .col-num{color:var(--magenta);}
+.col-titulo{font-family:"Fredoka",sans-serif; font-weight:600; font-size:.86rem; line-height:1.25;}
+.col-vazio{font-size:.8rem; color:var(--tinta-suave);}
+.col-conta{
+  align-self:flex-start; padding:1px 8px; border-radius:999px;
+  background:var(--rosa-claro); border:1.5px solid var(--tinta); font-size:.72rem;
+}
+.col-conta.cheio{background:var(--lima); border-color:var(--tinta);}
+.col-itens{display:flex; flex-direction:column; gap:3px; margin-top:auto; padding-top:6px;}
+.col-item{display:flex; align-items:center; gap:5px; font-size:.74rem; color:var(--tinta-suave); line-height:1.3;}
+.col-item .ponto{width:7px; height:7px; border-radius:50%; flex:none; background:currentColor;}
+.col-item .ponto.p-editar{background:var(--magenta);}
+.col-item .ponto.p-funil{background:var(--turquesa, #0fa9a0);}
+.col-item .ponto.p-pago{background:var(--lima);}
+.col-item .ponto.p-atrasado{background:var(--roxo, #6a1b9a);}
+
+.painel-dia{
+  margin-top:16px; border:2px solid var(--tinta); border-radius:var(--raio-p);
+  background:#fffdfe; overflow:hidden;
+}
+.painel-dia-topo{
+  display:flex; align-items:center; gap:9px; padding:11px 16px;
+  border-bottom:2px solid var(--tinta); background:var(--rosa-claro);
+}
+.painel-dia-topo b{font-family:"Fredoka",sans-serif; font-weight:600; font-size:1.02rem;}
+.dia-corpo{display:grid; grid-template-columns:1fr 1fr; gap:0;}
+.dia-bloco{padding:14px 16px 16px;}
+.dia-bloco + .dia-bloco{border-left:2px solid var(--rosa-claro);}
+.dia-bloco-topo{display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:8px;}
+.dia-bloco-topo b{font-family:"Fredoka",sans-serif; font-weight:600; font-size:.94rem;}
+.dia-bloco-topo .btn-mini{flex:none; display:inline-flex; align-items:center; gap:5px;}
+.dia-bloco-topo .btn-mini svg{width:12px; height:12px;}
+.passos-rotina{list-style:none; margin:0; padding:0;}
+.passos-rotina .passo-titulo{
+  margin:12px 0 5px; font-family:"Fredoka",sans-serif; font-weight:600;
+  font-size:.82rem; text-transform:uppercase; letter-spacing:.04em; color:var(--magenta);
+}
+.passos-rotina .passo-titulo:first-child{margin-top:0;}
+.passos-rotina .passo label{display:flex; gap:9px; align-items:flex-start; padding:4px 0; cursor:pointer; font-size:.88rem; line-height:1.45;}
+.passos-rotina .passo input{width:17px; height:17px; margin-top:2px; flex:none; accent-color:var(--magenta);}
+.passos-rotina .passo.feito span{text-decoration:line-through; color:var(--tinta-suave);}
+.itens-do-dia{list-style:none; margin:0; padding:0;}
+.itens-do-dia li + li{margin-top:7px;}
+.linha-do-dia{
+  display:flex; flex-wrap:wrap; align-items:center; gap:8px; width:100%; text-align:left;
+  padding:9px 11px; border:2px solid var(--tinta); border-radius:var(--raio-p);
+  background:#fff; font-family:inherit; font-size:.87rem; color:var(--tinta); cursor:pointer;
+}
+.linha-do-dia:hover{background:var(--rosa-claro);}
+.linha-do-dia .linha-titulo{flex:1 1 auto;}
+.linha-do-dia .linha-tem-texto{font-size:.72rem; color:var(--tinta-suave);}
+@media (max-width:860px){
+  .dia-corpo{grid-template-columns:1fr;}
+  .dia-bloco + .dia-bloco{border-left:0; border-top:2px solid var(--rosa-claro);}
+}
+
 @media (prefers-reduced-motion:reduce){
   *{transition:none !important; animation:none !important;}
 }
@@ -978,8 +1051,8 @@ tr.chegou-agora td:first-child{box-shadow:inset 4px 0 0 var(--lima);}
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <!-- O ?v= no fim faz o navegador buscar o arquivo novo em vez de reusar o guardado.
      Sempre que mexer em um destes três arquivos, troque a data aqui. -->
-<script src="../js/banco.js?v=2026-12-01"></script>
-<script src="../js/biblioteca.js?v=2026-12-01"></script>
-<script src="../js/admin.js?v=2026-12-01"></script>
+<script src="../js/banco.js?v=2026-12-15"></script>
+<script src="../js/biblioteca.js?v=2026-12-15"></script>
+<script src="../js/admin.js?v=2026-12-15"></script>
 </body>
 </html>
