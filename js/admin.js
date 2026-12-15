@@ -4543,30 +4543,34 @@ function tituloDoItem(origem, x){
   return passo ? passo.nome : "Lavagem";
 }
 
-/* Treino e cabelo são registro do que já aconteceu: não têm "a fazer".
-   Calendário e Conteúdo Shop têm, e o vezinho mexe no status de verdade,
-   o mesmo que aparece na aba de origem. */
-function temVezinho(origem){
-  return origem === "calendario" || origem === "conteudos";
-}
+/* Todo item tem vezinho. No Calendário e no Conteúdo Shop ele mexe no
+   status de verdade, o mesmo que aparece na aba de origem. No treino e no
+   cabelo, que não têm status, fica guardado à parte, na tabela marcados. */
+function temVezinho(){ return true; }
+
+function chaveDeFeito(origem, id){ return "feito:" + origem + ":" + id; }
 
 function itemFeito(origem, linha){
   if(origem === "calendario") return String(linha.status || "") === "feito";
   if(origem === "conteudos")  return String(linha.status || "") === "postado";
-  return true;
+  return !!(estado.dados.marcados || {})[chaveDeFeito(origem, linha.id)];
 }
 
 async function virarFeito(origem, id){
   const linha = (estado.dados[origem] || []).find(x => String(x.id) === String(id));
   if(!linha) return;
   const agora = itemFeito(origem, linha);
-  const novo = origem === "calendario"
-    ? (agora ? "a fazer" : "feito")
-    : (agora ? "editado" : "postado");
-  if(await gravar(origem, { status: novo }, linha.id)){
+
+  if(origem === "calendario" || origem === "conteudos"){
+    const novo = origem === "calendario"
+      ? (agora ? "a fazer" : "feito")
+      : (agora ? "editado" : "postado");
+    if(!(await gravar(origem, { status: novo }, linha.id))) return;
     await carregarTudo();
-    desenharMinhaSemana();
+  } else {
+    await marcarItem(chaveDeFeito(origem, linha.id), !agora);
   }
+  desenharMinhaSemana();
 }
 
 function itensDoDia(iso){
@@ -4622,7 +4626,9 @@ function desenharMinhaSemana(){
       <div class="cartao-topo">
         <div class="mes-topo">
           <button class="icone-btn" id="minhaSemanaAnterior" aria-label="Semana anterior">${ICONE.seta}</button>
+          <button class="btn-mini passo-dia" id="minhaDiaAnterior" aria-label="Um dia para trás">&lsaquo; dia</button>
           <span class="mes-nome">${seguro(intervalo)}</span>
+          <button class="btn-mini passo-dia" id="minhaDiaSeguinte" aria-label="Um dia para frente">dia &rsaquo;</button>
           <button class="icone-btn" id="minhaSemanaSeguinte" aria-label="Próxima semana" style="transform:rotate(180deg)">${ICONE.seta}</button>
           <button class="btn-mini" id="minhaSemanaHoje">Esta semana</button>
         </div>
@@ -4645,10 +4651,22 @@ function desenharMinhaSemana(){
     estado.semanaMinha = d;
     desenharMinhaSemana();
   };
+  /* a setinha de dia anda o dia aberto; se sair da semana, a semana vai junto */
+  const andarDia = (quantos) => {
+    const d = new Date(diaEscolhido() + "T00:00:00");
+    d.setDate(d.getDate() + quantos);
+    estado.diaMinhaSemana = paraISO(d);
+    estado.semanaMinha = d;
+    desenharMinhaSemana();
+  };
+
   pegar("#minhaSemanaAnterior").addEventListener("click", () => andar(-7));
   pegar("#minhaSemanaSeguinte").addEventListener("click", () => andar(7));
+  pegar("#minhaDiaAnterior").addEventListener("click", () => andarDia(-1));
+  pegar("#minhaDiaSeguinte").addEventListener("click", () => andarDia(1));
   pegar("#minhaSemanaHoje").addEventListener("click", () => {
     estado.semanaMinha = new Date();
+    estado.diaMinhaSemana = hojeISO();
     desenharMinhaSemana();
   });
 
@@ -4771,8 +4789,7 @@ function ligarMinhaSemana(){
   }));
 
   pegarTodos("[data-novodia]").forEach(b => b.addEventListener("click", () => {
-    fecharDepois = () => { desenhar(); };
-    formularioAgenda(null, b.dataset.novodia);
+    janelaNovoNoDia(b.dataset.novodia);
   }));
 
   pegarTodos("[data-feito]").forEach(b => b.addEventListener("click", async () => {
@@ -4781,6 +4798,34 @@ function ligarMinhaSemana(){
 
   pegarTodos(".linha-do-dia").forEach(b => b.addEventListener("click", () => {
     janelaDoItem(b.dataset.origem, b.dataset.id);
+  }));
+}
+
+/* Criar coisa nova sem sair da aba: você escolhe em qual calendário
+   ela entra, e o formulário abre já com o dia certo. */
+function janelaNovoNoDia(iso){
+  abrirJanela("Novo no dia " + dataBR(iso), `
+    <p class="porque">Em qual calendário você quer anotar?</p>
+    <div class="escolher-onde">
+      <button type="button" class="btn btn-simples" data-onde="calendario">Calendário<small>post, gravação, tarefa</small></button>
+      <button type="button" class="btn btn-simples" data-onde="conteudos">Conteúdo Shop<small>vídeo de Shop ou app</small></button>
+      <button type="button" class="btn btn-simples" data-onde="treinos">Treino<small>o que você treinou</small></button>
+      <button type="button" class="btn btn-simples" data-onde="cabelo">Cabelo<small>passo do cronograma</small></button>
+    </div>
+    <div class="acoes-janela">
+      <button type="button" class="btn btn-simples" id="cancelarNovoDia">Cancelar</button>
+    </div>
+  `);
+  pegar("#cancelarNovoDia").addEventListener("click", fecharJanela);
+
+  pegarTodos("[data-onde]").forEach(b => b.addEventListener("click", () => {
+    const onde = b.dataset.onde;
+    fecharJanela();
+    fecharDepois = null;
+    if(onde === "calendario") formularioAgenda(null, iso);
+    else if(onde === "conteudos") formularioConteudo(null, "", iso);
+    else if(onde === "treinos") formularioTreino(null, iso);
+    else formularioCabelo(proximoPasso().id, iso, true);
   }));
 }
 
