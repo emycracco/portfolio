@@ -60,6 +60,7 @@ function recado(texto, ruim){
 const ICONE = {
   portfolio: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="14" rx="2"/><path d="M8 21h8M12 18v3"/></svg>',
   marcas:    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M16 19v-1.5A3.5 3.5 0 0 0 12.5 14h-5A3.5 3.5 0 0 0 4 17.5V19"/><circle cx="10" cy="8" r="3.2"/><path d="M19 19v-1.5a3.5 3.5 0 0 0-2.6-3.4M15.4 5.2a3.2 3.2 0 0 1 0 5.6"/></svg>',
+  certo:     '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7"/></svg>',
   semana:    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M7 14h4M7 17.5h7"/></svg>',
   calendario:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>',
   campanhas: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5.5A1.5 1.5 0 0 1 10.5 4h3A1.5 1.5 0 0 1 15 5.5V7M3 12h18"/></svg>',
@@ -4542,6 +4543,32 @@ function tituloDoItem(origem, x){
   return passo ? passo.nome : "Lavagem";
 }
 
+/* Treino e cabelo são registro do que já aconteceu: não têm "a fazer".
+   Calendário e Conteúdo Shop têm, e o vezinho mexe no status de verdade,
+   o mesmo que aparece na aba de origem. */
+function temVezinho(origem){
+  return origem === "calendario" || origem === "conteudos";
+}
+
+function itemFeito(origem, linha){
+  if(origem === "calendario") return String(linha.status || "") === "feito";
+  if(origem === "conteudos")  return String(linha.status || "") === "postado";
+  return true;
+}
+
+async function virarFeito(origem, id){
+  const linha = (estado.dados[origem] || []).find(x => String(x.id) === String(id));
+  if(!linha) return;
+  const agora = itemFeito(origem, linha);
+  const novo = origem === "calendario"
+    ? (agora ? "a fazer" : "feito")
+    : (agora ? "editado" : "postado");
+  if(await gravar(origem, { status: novo }, linha.id)){
+    await carregarTudo();
+    desenharMinhaSemana();
+  }
+}
+
 function itensDoDia(iso){
   const lista = [];
   Object.keys(ORIGENS_SEMANA).forEach(origem => {
@@ -4646,7 +4673,7 @@ function colunaDoDia(d, domingo, hoje, marcados){
       ${r && r.titulo ? `<span class="col-titulo">${seguro(r.titulo)}</span>` : `<span class="col-vazio">sem rotina</span>`}
       ${soPassos.length ? `<span class="col-conta${tudoFeito ? " cheio" : ""}">${prontos}/${soPassos.length}</span>` : ""}
       ${itens.length ? `<span class="col-itens">${itens.map(({ origem, linha }) =>
-        `<span class="col-item"><i class="ponto ${ORIGENS_SEMANA[origem].classe}"></i>${seguro(tituloDoItem(origem, linha))}</span>`
+        `<span class="col-item${temVezinho(origem) && itemFeito(origem, linha) ? " feito" : ""}"><i class="ponto ${ORIGENS_SEMANA[origem].classe}"></i>${seguro(tituloDoItem(origem, linha))}</span>`
       ).join("")}</span>` : ""}
     </button>`;
 }
@@ -4707,7 +4734,13 @@ function painelDoDia(dias, domingo, hoje, marcados){
               ${itens.map(({ origem, linha }) => {
                 const o = ORIGENS_SEMANA[origem];
                 const texto = String(linha[o.campo] || "").trim();
-                return `<li>
+                const feito = itemFeito(origem, linha);
+                return `<li${feito && temVezinho(origem) ? ' class="feito"' : ""}>
+                  ${temVezinho(origem) ? `
+                    <button class="vezinho${feito ? " marcado" : ""}"
+                            data-feito="${origem}" data-feitoid="${seguro(linha.id)}"
+                            aria-pressed="${feito}"
+                            title="${feito ? "Desmarcar" : "Marcar como feito"}">${ICONE.certo || "✓"}</button>` : ""}
                   <button class="linha-do-dia" data-origem="${origem}" data-id="${seguro(linha.id)}">
                     <span class="pilula ${o.classe}">${o.nome}</span>
                     <span class="linha-titulo">${seguro(tituloDoItem(origem, linha))}</span>
@@ -4740,6 +4773,10 @@ function ligarMinhaSemana(){
   pegarTodos("[data-novodia]").forEach(b => b.addEventListener("click", () => {
     fecharDepois = () => { desenhar(); };
     formularioAgenda(null, b.dataset.novodia);
+  }));
+
+  pegarTodos("[data-feito]").forEach(b => b.addEventListener("click", async () => {
+    await virarFeito(b.dataset.feito, b.dataset.feitoid);
   }));
 
   pegarTodos(".linha-do-dia").forEach(b => b.addEventListener("click", () => {
