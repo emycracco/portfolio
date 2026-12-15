@@ -60,6 +60,7 @@ function recado(texto, ruim){
 const ICONE = {
   portfolio: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="14" rx="2"/><path d="M8 21h8M12 18v3"/></svg>',
   marcas:    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M16 19v-1.5A3.5 3.5 0 0 0 12.5 14h-5A3.5 3.5 0 0 0 4 17.5V19"/><circle cx="10" cy="8" r="3.2"/><path d="M19 19v-1.5a3.5 3.5 0 0 0-2.6-3.4M15.4 5.2a3.2 3.2 0 0 1 0 5.6"/></svg>',
+  semana:    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M7 14h4M7 17.5h7"/></svg>',
   calendario:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>',
   campanhas: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5.5A1.5 1.5 0 0 1 10.5 4h3A1.5 1.5 0 0 1 15 5.5V7M3 12h18"/></svg>',
   checklist: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6h11M9 12h11M9 18h11"/><path d="M4 6l1 1 2-2M4 12l1 1 2-2M4 18l1 1 2-2"/></svg>',
@@ -101,6 +102,7 @@ const ABAS = [
   { id:"midiakit",   grupo:"meu site",     nome:"Mídia kit",  sub:"Como ele está hoje, pronto para mandar para a marca." },
   { id:"tech",       grupo:"meu site",     nome:"Portfólio Tech", sub:"A página curta de aplicativos, em português e em inglês." },
   { id:"campanhas",  grupo:"meu site",     nome:"Campanhas",  sub:"Trabalhos, valores e prazos." },
+  { id:"semana",     grupo:"minha rotina", nome:"Minha semana", sub:"O que fazer em cada dia: a sua rotina e o que está marcado nos calendários." },
   { id:"conteudo",   grupo:"minha rotina", nome:"Conteúdo Shop",   sub:"A sua semana de postagens no TikTok Shop, no Insta shop, na Shopee e no Blow Up." },
   { id:"calendario", grupo:"minha rotina", nome:"Calendário", sub:"O mês inteiro de gravar, editar e postar." },
   { id:"treino",     grupo:"minha rotina", nome:"Rotina de treino", sub:"O que você treinou, dia a dia, com o registro do mês inteiro." },
@@ -183,6 +185,8 @@ const estado = {
   /* as janelas de 7 dias abrem na segunda; as setas de dia andam a partir daí */
   semana: inicioDaSemana(new Date()), filtroConteudo: "Todos",
   /* a aba Rotina de treino: a semana é o padrão, o mês é a outra visão */
+  /* a aba Minha semana */
+  semanaMinha: new Date(), diaMinhaSemana: "",
   visaoTreino: "semana", semanaTreino: inicioDaSemana(new Date()), mesTreino: new Date(),
   /* a aba Calendário: mês é o padrão, semana é a outra visão */
   visaoAgenda: "mes", semanaAgenda: inicioDaSemana(new Date()),
@@ -315,7 +319,7 @@ async function carregarTudo(){
   estado.faltando = [];
   estado.sessaoExpirou = false;
   const [videos, marcas, calendario, campanhas, marcados, visitas, cupons, conteudos, envios, optout, cabelo, links, treinos,
-         techApps, techVideos, techTextos] = await Promise.all([
+         techApps, techVideos, techTextos, rotina] = await Promise.all([
     lerTabela("videos", "ordem", true),
     lerTabela("marcas", "criado_em", false),
     lerTabela("calendario", "data", true),
@@ -331,8 +335,10 @@ async function carregarTudo(){
     lerTabela("treinos", "data", false),
     lerTabela("tech_apps", "ordem", true),
     lerTabela("tech_videos", "ordem", true),
-    lerTabela("tech_textos", "chave", true)
+    lerTabela("tech_textos", "chave", true),
+    lerTabela("rotina_semana", "dia", true)
   ]);
+  estado.dados.rotina_semana = rotina;
   estado.dados.tech_apps = techApps;
   estado.dados.tech_videos = techVideos;
   estado.dados.tech_textos = techTextos;
@@ -449,6 +455,7 @@ function desenhar(){
   if(estado.aba === "prospeccao") desenharProspeccao();
   if(estado.aba === "midiakit")   desenharMidiaKit();
   if(estado.aba === "tech")       desenharTech();
+  if(estado.aba === "semana")     desenharMinhaSemana();
   if(estado.aba === "conteudo")   desenharConteudo();
   if(estado.aba === "treino")     desenharTreino();
   if(estado.aba === "calendario") desenharAgenda();
@@ -4134,6 +4141,9 @@ function formularioAgenda(item, dataSugerida){
             <option ${c.status === "feito" ? "selected" : ""}>feito</option>
           </select>
         </div>
+        <div class="campo largo"><label for="c-detalhe">O que eu tenho que fazer</label>
+          <textarea id="c-detalhe" rows="8" placeholder="o passo a passo, os ganchos, o que falar">${seguro(c.detalhe)}</textarea>
+        </div>
       </div>
 
       <div class="caixa-repetir">
@@ -4196,7 +4206,8 @@ function formularioAgenda(item, dataSugerida){
       marca: pegar("#c-marca").value.trim(),
       tipo: pegar("#c-tipo").value,
       data: pegar("#c-data").value,
-      status: pegar("#c-status").value
+      status: pegar("#c-status").value,
+      detalhe: pegar("#c-detalhe").value.replace(/\r/g, "").trim()
     };
     if(!linha.titulo || !linha.data){ recado("Escreva o que é e escolha a data.", true); return; }
 
@@ -4468,6 +4479,361 @@ const SUBABAS = [
   { id:"ideias",      nome:"Ideias por nicho" },
   { id:"revisao",     nome:"Revisar meu roteiro" }
 ];
+
+/* ============================================================
+   ABA: MINHA SEMANA
+   Uma tela só. Em cada dia: a rotina fixa daquele dia da semana
+   (com o passo a passo em checks, que zeram toda semana) e o que
+   está marcado naquela semana nos outros calendários.
+   Esta aba não guarda calendário nenhum: ela lê os que já existem.
+   ============================================================ */
+const NOME_DO_DIA = ["Domingo","Segunda","Terça","Quarta","Quinta","Sexta","Sábado"];
+
+/* aqui a semana começa no domingo: é o dia da curadoria,
+   que decide o que vem no resto da semana */
+function inicioNoDomingo(d){
+  const x = new Date(d.getFullYear(), d.getMonth(), d.getDate());
+  x.setDate(x.getDate() - x.getDay());
+  return x;
+}
+
+function diasDaMinhaSemana(){
+  const inicio = inicioNoDomingo(estado.semanaMinha);
+  const lista = [];
+  for(let i = 0; i < 7; i++){
+    const d = new Date(inicio.getFullYear(), inicio.getMonth(), inicio.getDate() + i);
+    lista.push({ iso: paraISO(d), numero: d.getDate(), semana: d.getDay() });
+  }
+  return lista;
+}
+
+function rotinaDoDia(n){
+  return (estado.dados.rotina_semana || []).find(r => Number(r.dia) === Number(n)) || null;
+}
+
+/* cada linha vira um passo; linha que começa com ## vira subtítulo */
+function passosDaRotina(texto){
+  return String(texto || "").split("\n")
+    .map(l => l.trim())
+    .filter(Boolean)
+    .map((linha, i) => linha.indexOf("##") === 0
+      ? { tipo:"titulo", texto: linha.replace(/^#+\s*/, ""), i }
+      : { tipo:"passo", texto: linha, i });
+}
+
+/* o check é guardado por semana: na semana seguinte volta tudo em branco */
+function chaveDoPasso(isoDomingo, dia, i){
+  return "rot:" + isoDomingo + ":" + dia + ":" + i;
+}
+
+/* de onde vem cada linha do dia, e em que coluna mora o texto longo */
+const ORIGENS_SEMANA = {
+  calendario: { nome:"Calendário",    classe:"p-editar",   campo:"detalhe",   aba:"calendario" },
+  conteudos:  { nome:"Conteúdo Shop", classe:"p-funil",    campo:"descricao", aba:"conteudo" },
+  treinos:    { nome:"Treino",        classe:"p-pago",     campo:"nota",      aba:"treino" },
+  cabelo:     { nome:"Cabelo",        classe:"p-atrasado", campo:"obs",       aba:"cabelo" }
+};
+
+function tituloDoItem(origem, x){
+  if(origem === "calendario") return x.titulo || "Sem título";
+  if(origem === "conteudos")  return x.assunto || "Sem assunto";
+  if(origem === "treinos")    return x.o_que || "Treino";
+  const passo = passoPorId(x.tipo);
+  return passo ? passo.nome : "Lavagem";
+}
+
+function itensDoDia(iso){
+  const lista = [];
+  Object.keys(ORIGENS_SEMANA).forEach(origem => {
+    (estado.dados[origem] || [])
+      .filter(x => String(x.data || "").slice(0,10) === iso)
+      .forEach(x => lista.push({ origem, linha: x }));
+  });
+  return lista;
+}
+
+function desenharMinhaSemana(){
+  if(estado.faltando.some(f => String(f).includes("rotina_semana"))){
+    pegar("#acoesTopo").innerHTML = "";
+    pegar("#area").innerHTML = `
+      <div class="recado">
+        <p style="margin:0 0 6px"><b>Falta criar a tabela da rotina.</b></p>
+        <p style="margin:0">Abra o Supabase, vá em <b>SQL Editor</b>, <b>New query</b>, cole o arquivo
+        <b>rotina.sql</b> que está na raiz do site e clique em <b>Run</b>. Depois recarregue esta página.</p>
+      </div>`;
+    return;
+  }
+
+  const dias = diasDaMinhaSemana();
+  const hoje = hojeISO();
+  const domingo = dias[0].iso;
+  const marcados = estado.dados.marcados || {};
+
+  const mes = new Date(dias[6].iso + "T00:00:00").toLocaleDateString("pt-BR", { month:"long" });
+  const intervalo = dias[0].numero + " a " + dias[6].numero + " de " + mes;
+
+  /* quanto da rotina da semana já está riscado */
+  let totalPassos = 0, feitos = 0;
+  dias.forEach(d => {
+    const r = rotinaDoDia(d.semana);
+    if(!r) return;
+    passosDaRotina(r.passos).filter(p => p.tipo === "passo").forEach(p => {
+      totalPassos++;
+      if(marcados[chaveDoPasso(domingo, d.semana, p.i)]) feitos++;
+    });
+  });
+
+  pegar("#acoesTopo").innerHTML = "";
+
+  pegar("#area").innerHTML = `
+    <div class="faixa-numeros" style="grid-template-columns:repeat(2,1fr)">
+      <div class="numero"><b>${feitos} de ${totalPassos}</b><small>passos da rotina nesta semana</small></div>
+      <div class="numero"><b>${dias.reduce((s,d) => s + itensDoDia(d.iso).length, 0)}</b><small>itens marcados nos calendários</small></div>
+    </div>
+
+    <section class="cartao">
+      <div class="cartao-topo">
+        <div class="mes-topo">
+          <button class="icone-btn" id="minhaSemanaAnterior" aria-label="Semana anterior">${ICONE.seta}</button>
+          <span class="mes-nome">${seguro(intervalo)}</span>
+          <button class="icone-btn" id="minhaSemanaSeguinte" aria-label="Próxima semana" style="transform:rotate(180deg)">${ICONE.seta}</button>
+          <button class="btn-mini" id="minhaSemanaHoje">Esta semana</button>
+        </div>
+      </div>
+      <div class="cartao-corpo">
+        <p class="dica-fonte" style="margin:0 0 12px">A rotina se repete toda semana e os checks zeram no domingo.
+        O resto vem dos seus calendários: mexer aqui mexe lá.</p>
+        <div class="rolagem rolagem-grade">
+          <div class="grade-semana">
+            ${dias.map(d => colunaDoDia(d, domingo, hoje, marcados)).join("")}
+          </div>
+        </div>
+        ${painelDoDia(dias, domingo, hoje, marcados)}
+      </div>
+    </section>`;
+
+  const andar = (quantos) => {
+    const d = new Date(estado.semanaMinha);
+    d.setDate(d.getDate() + quantos);
+    estado.semanaMinha = d;
+    desenharMinhaSemana();
+  };
+  pegar("#minhaSemanaAnterior").addEventListener("click", () => andar(-7));
+  pegar("#minhaSemanaSeguinte").addEventListener("click", () => andar(7));
+  pegar("#minhaSemanaHoje").addEventListener("click", () => {
+    estado.semanaMinha = new Date();
+    desenharMinhaSemana();
+  });
+
+  ligarMinhaSemana();
+}
+
+/* Uma coluna da grade: o resumo do dia, para bater o olho na semana toda. */
+function colunaDoDia(d, domingo, hoje, marcados){
+  const r = rotinaDoDia(d.semana);
+  const soPassos = r ? passosDaRotina(r.passos).filter(p => p.tipo === "passo") : [];
+  const prontos = soPassos.filter(p => marcados[chaveDoPasso(domingo, d.semana, p.i)]).length;
+  const itens = itensDoDia(d.iso);
+  const tudoFeito = soPassos.length > 0 && prontos === soPassos.length;
+
+  return `
+    <button class="col-dia${d.iso === hoje ? " hoje" : ""}${d.iso === diaEscolhido() ? " escolhido" : ""}"
+            data-diasemana="${d.iso}">
+      <span class="col-topo">
+        <span class="col-nome">${NOME_DO_DIA[d.semana].slice(0,3)}</span>
+        <span class="col-num">${d.numero}</span>
+      </span>
+      ${r && r.titulo ? `<span class="col-titulo">${seguro(r.titulo)}</span>` : `<span class="col-vazio">sem rotina</span>`}
+      ${soPassos.length ? `<span class="col-conta${tudoFeito ? " cheio" : ""}">${prontos}/${soPassos.length}</span>` : ""}
+      ${itens.length ? `<span class="col-itens">${itens.map(({ origem, linha }) =>
+        `<span class="col-item"><i class="ponto ${ORIGENS_SEMANA[origem].classe}"></i>${seguro(tituloDoItem(origem, linha))}</span>`
+      ).join("")}</span>` : ""}
+    </button>`;
+}
+
+/* Qual dia está aberto embaixo da grade */
+function diaEscolhido(){
+  const dias = diasDaMinhaSemana().map(d => d.iso);
+  if(estado.diaMinhaSemana && dias.includes(estado.diaMinhaSemana)) return estado.diaMinhaSemana;
+  const hoje = hojeISO();
+  return dias.includes(hoje) ? hoje : dias[0];
+}
+
+/* O painel aberto embaixo: o passo a passo do dia escolhido. */
+function painelDoDia(dias, domingo, hoje, marcados){
+  const iso = diaEscolhido();
+  const d = dias.find(x => x.iso === iso) || dias[0];
+  const r = rotinaDoDia(d.semana);
+  const passos = r ? passosDaRotina(r.passos) : [];
+  const itens = itensDoDia(d.iso);
+
+  return `
+    <div class="painel-dia">
+      <div class="painel-dia-topo">
+        <b>${NOME_DO_DIA[d.semana]}, ${d.numero}</b>
+        ${d.iso === hoje ? '<span class="pilula p-pago">hoje</span>' : ""}
+      </div>
+      <div class="dia-corpo">
+        <div class="dia-bloco">
+          <div class="dia-bloco-topo">
+            <b>${r && r.titulo ? seguro(r.titulo) : "Rotina deste dia"}</b>
+            <button class="btn-mini" data-editarrotina="${d.semana}">${r ? "Editar" : "Escrever"}</button>
+          </div>
+          ${passos.length ? `
+            <ul class="passos-rotina">
+              ${passos.map(p => p.tipo === "titulo"
+                ? `<li class="passo-titulo">${seguro(p.texto)}</li>`
+                : (() => {
+                    const chave = chaveDoPasso(domingo, d.semana, p.i);
+                    const feito = !!marcados[chave];
+                    return `<li class="passo${feito ? " feito" : ""}">
+                      <label>
+                        <input type="checkbox" data-passo="${seguro(chave)}" ${feito ? "checked" : ""}>
+                        <span>${seguro(p.texto)}</span>
+                      </label>
+                    </li>`;
+                  })()
+              ).join("")}
+            </ul>` : `<p class="dica-fonte" style="margin:6px 0 0">Nada escrito ainda para este dia.</p>`}
+        </div>
+
+        <div class="dia-bloco">
+          <div class="dia-bloco-topo">
+            <b>Só desta semana</b>
+            <button class="btn-mini" data-novodia="${d.iso}">${ICONE.mais} Novo item</button>
+          </div>
+          ${itens.length ? `
+            <ul class="itens-do-dia">
+              ${itens.map(({ origem, linha }) => {
+                const o = ORIGENS_SEMANA[origem];
+                const texto = String(linha[o.campo] || "").trim();
+                return `<li>
+                  <button class="linha-do-dia" data-origem="${origem}" data-id="${seguro(linha.id)}">
+                    <span class="pilula ${o.classe}">${o.nome}</span>
+                    <span class="linha-titulo">${seguro(tituloDoItem(origem, linha))}</span>
+                    ${texto ? `<span class="linha-tem-texto">tem passo a passo</span>` : ""}
+                  </button>
+                </li>`;
+              }).join("")}
+            </ul>` : `<p class="dica-fonte" style="margin:6px 0 0">Nada marcado nos calendários neste dia.</p>`}
+        </div>
+      </div>
+    </div>`;
+}
+
+function ligarMinhaSemana(){
+  pegarTodos("[data-diasemana]").forEach(b => b.addEventListener("click", () => {
+    estado.diaMinhaSemana = b.dataset.diasemana;
+    desenharMinhaSemana();
+  }));
+
+  pegarTodos("[data-passo]").forEach(c => c.addEventListener("change", async () => {
+    const item = c.closest(".passo");
+    if(item) item.classList.toggle("feito", c.checked);
+    await marcarItem(c.dataset.passo, c.checked);
+  }));
+
+  pegarTodos("[data-editarrotina]").forEach(b => b.addEventListener("click", () => {
+    formularioRotina(Number(b.dataset.editarrotina));
+  }));
+
+  pegarTodos("[data-novodia]").forEach(b => b.addEventListener("click", () => {
+    fecharDepois = () => { desenhar(); };
+    formularioAgenda(null, b.dataset.novodia);
+  }));
+
+  pegarTodos(".linha-do-dia").forEach(b => b.addEventListener("click", () => {
+    janelaDoItem(b.dataset.origem, b.dataset.id);
+  }));
+}
+
+/* Escrever a rotina de um dia da semana: o título e o passo a passo. */
+function formularioRotina(dia){
+  const r = rotinaDoDia(dia) || { dia, titulo:"", passos:"" };
+
+  abrirJanela("Rotina de " + NOME_DO_DIA[dia].toLowerCase(), `
+    <form id="formRotina">
+      <div class="campos">
+        <div class="campo largo"><label for="rt-titulo">O nome deste dia</label>
+          <input id="rt-titulo" placeholder="Ex: Curadoria" value="${seguro(r.titulo)}">
+        </div>
+        <div class="campo largo"><label for="rt-passos">O passo a passo</label>
+          <textarea id="rt-passos" rows="16" placeholder="Uma tarefa por linha.&#10;Para separar em partes, comece a linha com ##:&#10;## Gump&#10;Separar os melhores ganchos.">${seguro(r.passos)}</textarea>
+          <p class="dica-fonte" style="margin:6px 0 0">Cada linha vira um check. Linha que começa com <b>##</b> vira subtítulo e não tem check.</p>
+        </div>
+      </div>
+      <div class="acoes-janela">
+        <button type="button" class="btn btn-simples" id="cancelarRotina">Cancelar</button>
+        <button type="submit" class="btn btn-principal">Salvar</button>
+      </div>
+    </form>
+  `, true);
+
+  pegar("#cancelarRotina").addEventListener("click", fecharJanela);
+  pegar("#formRotina").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const linha = {
+      dia,
+      titulo: pegar("#rt-titulo").value.trim(),
+      passos: pegar("#rt-passos").value.replace(/\r/g, "").trim()
+    };
+    if(!window.sb){ recado("Sem conexão com o banco.", true); return; }
+    try{
+      const { error } = await window.sb.from("rotina_semana").upsert(linha, { onConflict:"dia" });
+      if(error){ recado("Não consegui salvar: " + error.message, true); return; }
+    }catch(err){
+      recado("Não consegui salvar agora.", true);
+      return;
+    }
+    fecharJanela();
+    recado("Rotina salva.");
+    await carregarTudo();
+    desenhar();
+  });
+}
+
+/* Abrir uma linha do dia: ler e escrever o texto longo sem sair da aba. */
+function janelaDoItem(origem, id){
+  const o = ORIGENS_SEMANA[origem];
+  if(!o) return;
+  const linha = (estado.dados[origem] || []).find(x => String(x.id) === String(id));
+  if(!linha){ recado("Não achei esse item.", true); return; }
+
+  abrirJanela(tituloDoItem(origem, linha), `
+    <form id="formItemSemana">
+      <p class="porque"><span class="pilula ${o.classe}">${o.nome}</span> ${dataBR(linha.data)}</p>
+      <div class="campos">
+        <div class="campo largo"><label for="is-texto">O que eu tenho que fazer</label>
+          <textarea id="is-texto" rows="14" placeholder="o passo a passo, os ganchos, o que falar">${seguro(linha[o.campo])}</textarea>
+        </div>
+      </div>
+      <div class="acoes-janela">
+        <button type="button" class="btn btn-simples" id="irParaAba">Abrir em ${o.nome}</button>
+        <button type="button" class="btn btn-simples" id="cancelarItemSemana">Cancelar</button>
+        <button type="submit" class="btn btn-principal">Salvar</button>
+      </div>
+    </form>
+  `, true);
+
+  pegar("#cancelarItemSemana").addEventListener("click", fecharJanela);
+  pegar("#irParaAba").addEventListener("click", () => {
+    fecharJanela();
+    estado.aba = o.aba;
+    desenhar();
+  });
+
+  pegar("#formItemSemana").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const campos = {};
+    campos[o.campo] = pegar("#is-texto").value.replace(/\r/g, "").trim();
+    if(await gravar(origem, campos, linha.id)){
+      fecharJanela();
+      recado("Salvo.");
+      await carregarTudo();
+      desenhar();
+    }
+  });
+}
 
 async function marcarItem(chave, marcado){
   estado.dados.marcados[chave] = marcado;
