@@ -1026,27 +1026,42 @@ tr.chegou-agora td:first-child{box-shadow:inset 4px 0 0 var(--lima);}
   .lista-ideias li{flex-wrap:wrap;}
   .nova-ideia input{flex:1 1 100%;}
 }
-.lista-passos{display:flex; flex-direction:column; gap:6px;}
-.passo-linha{display:flex; align-items:center; gap:8px;}
-.passo-linha .passo-marca{
+.blocos-rotina{display:flex; flex-direction:column; gap:12px;}
+.bloco-rotina{
+  border:2px solid var(--tinta); border-radius:var(--raio-p);
+  background:#fff6fb; padding:10px 12px 12px;
+}
+.bloco-rotina.solto{background:#fffdfe; border-style:dashed; border-color:var(--tinta-suave);}
+.bloco-topo{display:flex; align-items:center; gap:8px; margin-bottom:9px;}
+.bloco-marca{
+  flex:none; padding:2px 9px; border-radius:999px; background:var(--rosa-claro);
+  color:var(--magenta); font-size:.68rem; text-transform:uppercase; letter-spacing:.05em;
+}
+.bloco-nome{
+  flex:1 1 auto; min-width:0; padding:7px 11px; border-radius:var(--raio-p);
+  border:2px solid var(--tinta); background:#fff;
+  font-family:"Fredoka",sans-serif; font-weight:600; font-size:.92rem; color:var(--magenta);
+}
+.bloco-botoes{display:flex; gap:2px; flex:none;}
+.bloco-botoes .icone-btn{width:28px; height:28px;}
+.bloco-botoes svg{width:14px; height:14px;}
+.bloco-tarefas{display:flex; flex-direction:column; gap:6px;}
+.bloco-tarefas:empty{display:none;}
+.bloco-rotina .add-tarefa{margin-top:9px; display:inline-flex; align-items:center; gap:5px;}
+.bloco-rotina .add-tarefa svg{width:12px; height:12px;}
+.tarefa-linha{display:flex; align-items:center; gap:8px;}
+.tarefa-linha .tarefa-marca{
   flex:none; width:28px; height:28px; display:inline-flex; align-items:center; justify-content:center;
   border:2px solid var(--tinta); border-radius:7px; background:#fff; color:var(--tinta-suave);
 }
-.passo-linha .passo-marca svg{width:14px; height:14px;}
-.passo-linha.eh-titulo .passo-marca{
-  width:auto; padding:0 9px; border-radius:999px; background:var(--rosa-claro);
-  color:var(--magenta); font-size:.7rem; text-transform:uppercase; letter-spacing:.05em;
-}
-.passo-linha .passo-campo{
+.tarefa-linha .tarefa-marca svg{width:14px; height:14px;}
+.tarefa-linha .tarefa-campo{
   flex:1 1 auto; min-width:0; padding:8px 11px; border-radius:var(--raio-p);
   border:2px solid var(--tinta); background:#fffdfe; font-family:inherit; font-size:.88rem; color:var(--tinta);
 }
-.passo-linha.eh-titulo .passo-campo{
-  font-family:"Fredoka",sans-serif; font-weight:600; color:var(--magenta); background:#fff6fb;
-}
-.passo-linha .passo-botoes{display:flex; gap:2px; flex:none;}
-.passo-linha .passo-botoes .icone-btn{width:28px; height:28px;}
-.passo-linha .passo-botoes svg{width:14px; height:14px;}
+.tarefa-linha .tarefa-botoes{display:flex; gap:2px; flex:none;}
+.tarefa-linha .tarefa-botoes .icone-btn{width:28px; height:28px;}
+.tarefa-linha .tarefa-botoes svg{width:14px; height:14px;}
 .acoes-passos{display:flex; gap:8px; flex-wrap:wrap; margin-top:10px;}
 .acoes-passos .btn svg{width:13px; height:13px;}
 .escolher-onde{display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; margin-top:4px;}
