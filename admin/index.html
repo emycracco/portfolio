@@ -920,8 +920,10 @@ tr.chegou-agora td:first-child{box-shadow:inset 4px 0 0 var(--lima);}
   .prosp-palco{position:static;}
 }
 
-/* ---- aba Minha semana ---- */
-.grade-semana{
+/* ---- aba Minha semana ----
+   nome próprio: .grade-semana já é a grade do Conteúdo Shop, que tem
+   oito colunas (a dos canais mais os sete dias). */
+.grade-minha-semana{
   display:grid; grid-template-columns:repeat(7, minmax(132px, 1fr));
   gap:8px; min-width:960px;
 }
