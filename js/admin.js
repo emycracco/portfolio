@@ -4651,7 +4651,7 @@ function desenharMinhaSemana(){
         <p class="dica-fonte" style="margin:0 0 12px">A rotina se repete toda semana e os checks zeram no domingo.
         O resto vem dos seus calendários: mexer aqui mexe lá.</p>
         <div class="rolagem rolagem-grade">
-          <div class="grade-semana">
+          <div class="grade-minha-semana">
             ${dias.map(d => colunaDoDia(d, domingo, hoje, marcados)).join("")}
           </div>
         </div>
