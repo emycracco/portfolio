@@ -3313,6 +3313,7 @@ function formularioTreino(item, diaSugerido){
       </div>
       <div class="acoes-janela">
         ${item ? `<button type="button" class="btn btn-simples apagar" id="apagarTreino">Apagar</button>` : ""}
+        ${item ? `<button type="button" class="btn btn-simples" id="repetirTreino">${ICONE.copiar || ""} Repetir</button>` : ""}
         <button type="button" class="btn btn-simples" id="cancelarTreino">Cancelar</button>
         <button type="submit" class="btn btn-principal">Salvar</button>
       </div>
@@ -3339,6 +3340,7 @@ function formularioTreino(item, diaSugerido){
       if(!confirm('Apagar "' + t.o_que + '"?')) return;
       if(await apagarLinha("treinos", t.id)){ fecharJanela(); recado("Treino apagado."); await carregarTudo(); desenhar(); }
     });
+    pegar("#repetirTreino").addEventListener("click", () => janelaRepetirTreino(t));
   }
 
   pegar("#formTreino").addEventListener("submit", async (e) => {
@@ -3354,6 +3356,133 @@ function formularioTreino(item, diaSugerido){
     if(await gravar("treinos", linha, t.id)){
       fecharJanela(); recado("Treino salvo."); await carregarTudo(); desenhar();
     }
+  });
+}
+
+/* ------------------------------------------------------------
+   REPETIR UM TREINO EM OUTROS DIAS
+
+   Você refaz o mesmo treino semana após semana. Em vez de escrever
+   tudo de novo, escolhe os dias e o painel cria uma cópia em cada
+   um, com o mesmo nome, tipo, tempo e observação.
+
+   É cópia, não é mudança de dia: o treino antigo continua onde
+   estava, então o registro do que você já fez não se perde. É por
+   isso que arrastar não servia aqui.
+   ------------------------------------------------------------ */
+function janelaRepetirTreino(t){
+  const base = String(t.data || "").slice(0,10) || hojeISO();
+  let escolhidos = [];
+
+  const maisSemanas = (n) => {
+    const d = new Date(base + "T00:00:00");
+    d.setDate(d.getDate() + 7 * n);
+    return paraISO(d);
+  };
+  const diaDaSemanaDe = (iso) => NOME_DO_DIA[new Date(iso + "T00:00:00").getDay()];
+
+  abrirJanela('Repetir "' + t.o_que + '"', `
+    <div class="campos">
+      <div class="campo largo">
+        <label>Nas próximas semanas</label>
+        <div class="escolher-cor" id="semanasRepetir">
+          ${[1,2,3,4,5,6].map(n => {
+            const iso = maisSemanas(n);
+            return `<button type="button" class="pilula ${classeDaCor(t.cor)} opcao-cor opcao-dia"
+                            data-dia="${iso}" aria-pressed="false">${diaDaSemanaDe(iso).slice(0,3)} ${dataBR(iso).slice(0,5)}</button>`;
+          }).join("")}
+        </div>
+        <p class="dica-fonte" style="margin:8px 0 0">
+          Sempre ${diaDaSemanaDe(base).toLowerCase()}, igual ao dia de hoje deste treino. Pode marcar quantos quiser.
+        </p>
+      </div>
+
+      <div class="campo"><label for="rp-outro">Ou um dia qualquer</label>
+        <input id="rp-outro" type="date">
+      </div>
+      <div class="campo campo-botao">
+        <button type="button" class="btn btn-simples" id="rp-juntar">Juntar este dia</button>
+      </div>
+
+      <div class="campo largo">
+        <label>Vai copiar para</label>
+        <div id="rp-lista" class="lista-repetir"></div>
+      </div>
+    </div>
+    <div class="acoes-janela">
+      <button type="button" class="btn btn-simples" id="rp-cancelar">Cancelar</button>
+      <button type="button" class="btn btn-principal" id="rp-ok">Duplicar</button>
+    </div>
+  `);
+
+  const lista = pegar("#rp-lista");
+
+  function mostrarLista(){
+    escolhidos.sort();
+    lista.innerHTML = escolhidos.length
+      ? escolhidos.map(iso => `
+          <span class="dia-escolhido">
+            ${diaDaSemanaDe(iso)}, ${dataBR(iso)}
+            <button type="button" class="tirar-dia" data-tirar="${iso}" aria-label="Tirar este dia">&times;</button>
+          </span>`).join("")
+      : `<p class="dica-fonte" style="margin:0">Nenhum dia escolhido ainda.</p>`;
+
+    pegarTodos("[data-tirar]").forEach(b => b.addEventListener("click", () => {
+      escolhidos = escolhidos.filter(x => x !== b.dataset.tirar);
+      pegarTodos(".opcao-dia").forEach(p => p.setAttribute("aria-pressed", String(escolhidos.includes(p.dataset.dia))));
+      mostrarLista();
+    }));
+  }
+
+  function juntar(iso){
+    if(!iso) return;
+    if(iso === base){ recado("Esse é o dia do treino que você já tem.", true); return; }
+    if(!escolhidos.includes(iso)) escolhidos.push(iso);
+    mostrarLista();
+  }
+
+  mostrarLista();
+
+  pegarTodos(".opcao-dia").forEach(b => b.addEventListener("click", () => {
+    const iso = b.dataset.dia;
+    if(escolhidos.includes(iso)) escolhidos = escolhidos.filter(x => x !== iso);
+    else escolhidos.push(iso);
+    b.setAttribute("aria-pressed", String(escolhidos.includes(iso)));
+    mostrarLista();
+  }));
+
+  pegar("#rp-juntar").addEventListener("click", () => {
+    const campo = pegar("#rp-outro");
+    juntar(campo.value);
+    campo.value = "";
+  });
+
+  pegar("#rp-cancelar").addEventListener("click", fecharJanela);
+
+  pegar("#rp-ok").addEventListener("click", async () => {
+    if(!escolhidos.length){ recado("Escolha pelo menos um dia.", true); return; }
+
+    const botao = pegar("#rp-ok");
+    botao.disabled = true;
+    botao.textContent = "Copiando...";
+
+    let feitas = 0;
+    for(const iso of escolhidos){
+      const copia = {
+        data: iso,
+        o_que: t.o_que,
+        cor: t.cor,
+        duracao: t.duracao || "",
+        nota: t.nota || "",
+        ordem: treinosDoDia(iso).length
+      };
+      if(await gravar("treinos", copia)) feitas++;
+    }
+
+    fecharJanela();
+    recado(feitas === 1 ? "Treino copiado para 1 dia." : "Treino copiado para " + feitas + " dias.");
+    await carregarTudo();
+    desenhar();
   });
 }
 
