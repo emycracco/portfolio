@@ -315,6 +315,31 @@ tbody tr.destacada td:first-child{box-shadow:inset 3px 0 0 var(--rosa);}
 /* no celular não dá para arrastar, então a alcinha só ocuparia espaço */
 @media (hover:none){ .alca-copiar{display:none;} }
 
+/* o placar do ano: quantos treinos de cada tipo, mês a mês */
+.resumo-placar{font-size:.84rem; color:var(--tinta-suave);}
+.resumo-placar b{font-family:"Fredoka",sans-serif; font-size:1.05rem; color:var(--magenta);}
+.placar-treino{border-collapse:collapse; width:100%; min-width:620px; font-size:.82rem;}
+.placar-treino th, .placar-treino td{
+  border:1px solid var(--linha); padding:7px 4px; text-align:center; color:var(--tinta);
+}
+.placar-treino thead th{
+  background:#fff7fa; font-weight:500; font-size:.66rem;
+  letter-spacing:.08em; text-transform:uppercase; color:var(--tinta-suave);
+}
+.placar-treino .col-tipo{text-align:left; white-space:nowrap; padding-left:10px; padding-right:10px;}
+.placar-treino .col-tipo .pilula{font-size:.74rem;}
+.placar-treino .col-ano{font-family:"Fredoka",sans-serif; font-weight:600; background:#fff7fa;}
+.placar-treino tfoot td{
+  font-family:"Fredoka",sans-serif; font-weight:600; background:#fff7fa;
+}
+/* casinha vazia fica discreta; quanto mais treino, mais pintada */
+.placar-treino tbody td{color:var(--tinta-suave);}
+.placar-treino tbody td.peso1{background:#fdeaf3; color:var(--tinta);}
+.placar-treino tbody td.peso2{background:#f9c9e0; color:var(--tinta);}
+.placar-treino tbody td.peso3{background:#f293c3; color:var(--tinta);}
+.placar-treino tbody td.peso4{background:var(--magenta); color:#fff; font-weight:600;}
+.placar-treino .mes-de-hoje{box-shadow:inset 0 0 0 2px var(--tinta);}
+
 /* repetir um treino em outros dias */
 .campo-botao{display:flex; align-items:flex-end;}
 .lista-repetir{display:flex; flex-wrap:wrap; gap:7px; margin-top:4px; min-height:34px; align-items:center;}
