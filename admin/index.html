@@ -294,6 +294,27 @@ tbody tr.destacada td:first-child{box-shadow:inset 3px 0 0 var(--rosa);}
 .opcao-cor:hover{filter:brightness(.96);}
 .opcao-cor[aria-pressed="true"]{border-color:var(--tinta); box-shadow:2px 2px 0 var(--tinta);}
 .opcao-cor:focus-visible{outline:2px solid var(--magenta); outline-offset:2px;}
+/* a alcinha de copiar, dentro da pílula do treino.
+   Arrastando por ela, o treino é copiado para o dia; arrastando pelo
+   resto da pílula, ele muda de dia como sempre fez. */
+.evento.tem-alca{
+  display:flex; align-items:center; gap:5px; text-align:left;
+}
+.evento.tem-alca .texto-evento{flex:1 1 auto; min-width:0;}
+.alca-copiar{
+  flex:none; display:inline-flex; align-items:center; justify-content:center;
+  width:17px; height:17px; border-radius:50%;
+  background:rgba(255,255,255,.75); color:var(--tinta);
+  cursor:copy; opacity:.5; transition:opacity .12s, background .12s;
+}
+.alca-copiar svg{width:11px; height:11px;}
+.evento:hover .alca-copiar, .alca-copiar:hover{opacity:1;}
+.alca-copiar:hover{background:#fff; box-shadow:0 0 0 1.5px var(--tinta);}
+.evento.copiando{opacity:.75; outline:2px dashed var(--magenta); outline-offset:1px;}
+.dia.alvo-copia{box-shadow:inset 0 0 0 2px var(--magenta);}
+/* no celular não dá para arrastar, então a alcinha só ocuparia espaço */
+@media (hover:none){ .alca-copiar{display:none;} }
+
 /* repetir um treino em outros dias */
 .campo-botao{display:flex; align-items:flex-end;}
 .lista-repetir{display:flex; flex-wrap:wrap; gap:7px; margin-top:4px; min-height:34px; align-items:center;}
