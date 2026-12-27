@@ -83,6 +83,7 @@ const ICONE = {
   conteudo:  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M9 9v11"/></svg>',
   reciclar:  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9a8 8 0 0 1 13.3-3.5L20 8"/><path d="M20 4v4h-4"/><path d="M20 15a8 8 0 0 1-13.3 3.5L4 16"/><path d="M4 20v-4h4"/></svg>',
   cupons:    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 9V7a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v2a2.5 2.5 0 0 1 0 6v2a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-2a2.5 2.5 0 0 1 0-6Z"/><path d="M13 7v2M13 14v3"/></svg>',
+  repetir:   '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 0 1 13.7-5.6L20 8"/><path d="M20 4v4h-4"/><path d="M20 12a8 8 0 0 1-13.7 5.6L4 16"/><path d="M4 20v-4h4"/></svg>',
   copiar:    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M15 6H6a2 2 0 0 0-2 2v9"/></svg>',
   link:      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a4 4 0 0 0 5.7 0l3-3a4 4 0 1 0-5.7-5.7L11.3 6"/><path d="M14 11a4 4 0 0 0-5.7 0l-3 3a4 4 0 1 0 5.7 5.7l1.7-1.7"/></svg>',
   prospeccao:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3.5 6.5 12 13l8.5-6.5"/></svg>',
@@ -2991,8 +2992,10 @@ function celulaDeTreino(c, lista){
     <span class="num">${c.rotulo}</span>
     <button class="mais-dia" data-novotreino="${c.iso}" title="Anotar treino neste dia">+</button>
     ${lista.map(t => `
-      <button class="evento pilula ${classeDaCor(t.cor)}" data-treino="${seguro(t.id)}" title="${seguro(t.o_que)}">
-        ${seguro(t.o_que)}${t.duracao ? " · " + seguro(t.duracao) : ""}
+      <button class="evento pilula tem-alca ${classeDaCor(t.cor)}" data-treino="${seguro(t.id)}" title="${seguro(t.o_que)}">
+        <span class="texto-evento">${seguro(t.o_que)}${t.duracao ? " · " + seguro(t.duracao) : ""}</span>
+        <span class="alca-copiar" data-alca="${seguro(t.id)}"
+              title="Arraste por aqui para copiar este treino para outro dia">${ICONE.repetir}</span>
       </button>`).join("")}
   </div>`;
 }
@@ -3061,9 +3064,47 @@ async function reordenarTreinoNoDia(id, iso, idAlvo, depois){
   desenhar();
 }
 
+/* Copia um treino para outro dia, no fim da lista daquele dia.
+   O treino de origem não é tocado: o registro do que você já fez fica. */
+async function copiarTreinoPara(id, iso){
+  const velho = (estado.dados.treinos || []).find(x => String(x.id) === String(id));
+  if(!velho || !iso) return;
+
+  const copia = {
+    data: iso,
+    o_que: velho.o_que,
+    cor: velho.cor,
+    duracao: velho.duracao || "",
+    nota: velho.nota || "",
+    ordem: treinosDoDia(iso).length
+  };
+  if(!(await gravar("treinos", copia))){ recado("Não consegui copiar agora.", true); return; }
+
+  recado("Copiado para " + dataBR(iso) + ".");
+  await carregarTudo();
+  desenhar();
+}
+
 function ligarArrastarTreino(){
   let arrastando = null;
+  /* ligado quando o arrasto começou na alça ⟳: aí o treino é copiado,
+     não movido. Marcado no mousedown porque, no dragstart, o navegador
+     já não diz de qual pedaço do botão o arrasto saiu. */
+  let copiando = false;
+
   const limparAlvos = () => pegarTodos(".dia.alvo").forEach(d => d.classList.remove("alvo"));
+
+  pegarTodos(".grade-treino .alca-copiar").forEach(alca => {
+    const marcar = () => { copiando = true; };
+    alca.addEventListener("mousedown", marcar);
+    alca.addEventListener("touchstart", marcar, { passive:true });
+    /* a alça fica dentro do botão do treino: sem isto, clicar nela abriria a janela */
+    alca.addEventListener("click", (e) => {
+      e.stopPropagation();
+      e.preventDefault();
+      recado("Segure nesta setinha e arraste até o dia que você quer.");
+    });
+  });
 
   pegarTodos(".grade-treino .evento").forEach(ev => {
     const id = ev.dataset.treino || "";
@@ -3073,14 +3114,16 @@ function ligarArrastarTreino(){
     ev.addEventListener("dragstart", (e) => {
       arrastando = id;
       ev.classList.add("arrastando");
+      ev.classList.toggle("copiando", copiando);
       if(e.dataTransfer){
-        e.dataTransfer.effectAllowed = "move";
+        e.dataTransfer.effectAllowed = copiando ? "copy" : "move";
         try{ e.dataTransfer.setData("text/plain", id); }catch(err){}
       }
     });
     ev.addEventListener("dragend", () => {
       arrastando = null;
-      ev.classList.remove("arrastando");
+      copiando = false;
+      ev.classList.remove("arrastando", "copiando");
       limparAlvos();
     });
   });
@@ -3108,10 +3151,14 @@ function ligarArrastarTreino(){
       alvo.classList.remove("solta-antes", "solta-depois");
       limparAlvos();
       const id = arrastando;
+      const ehCopia = copiando;
       arrastando = null;
+      copiando = false;
       const cel = alvo.closest(".dia");
       if(!cel) return;
-      await reordenarTreinoNoDia(id, cel.dataset.dia, idAlvo, depois);
+      /* veio pela alça: copia para o dia, sem mexer na ordem de ninguém */
+      if(ehCopia) await copiarTreinoPara(id, cel.dataset.dia);
+      else await reordenarTreinoNoDia(id, cel.dataset.dia, idAlvo, depois);
     });
   });
 
@@ -3120,17 +3167,22 @@ function ligarArrastarTreino(){
     cel.addEventListener("dragover", (e) => {
       if(!arrastando) return;
       e.preventDefault();
-      if(e.dataTransfer) e.dataTransfer.dropEffect = "move";
+      if(e.dataTransfer) e.dataTransfer.dropEffect = copiando ? "copy" : "move";
+      cel.classList.toggle("alvo-copia", copiando);
       cel.classList.add("alvo");
     });
-    cel.addEventListener("dragleave", () => cel.classList.remove("alvo"));
+    cel.addEventListener("dragleave", () => cel.classList.remove("alvo", "alvo-copia"));
     cel.addEventListener("drop", async (e) => {
       e.preventDefault();
       limparAlvos();
+      pegarTodos(".dia.alvo-copia").forEach(d => d.classList.remove("alvo-copia"));
       const id = arrastando || (e.dataTransfer ? e.dataTransfer.getData("text/plain") : "");
+      const ehCopia = copiando;
       arrastando = null;
+      copiando = false;
       if(!id || !cel.dataset.dia) return;
-      await reordenarTreinoNoDia(id, cel.dataset.dia, "", false);
+      if(ehCopia) await copiarTreinoPara(id, cel.dataset.dia);
+      else await reordenarTreinoNoDia(id, cel.dataset.dia, "", false);
     });
   });
 }
