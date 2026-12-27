@@ -191,6 +191,7 @@ const estado = {
   semanaMinha: inicioNoDomingo(new Date()), diaMinhaSemana: "",
   bancoAberto: false, temaIdeia: "",
   visaoTreino: "semana", semanaTreino: inicioDaSemana(new Date()), mesTreino: new Date(),
+  anoTreino: new Date().getFullYear(),
   /* a aba Calendário: mês é o padrão, semana é a outra visão */
   visaoAgenda: "mes", semanaAgenda: inicioDaSemana(new Date()),
   buscaCupons: "", filtroCupons: "Todos", filtroPaginaCupom: "Todas",
@@ -2960,6 +2961,136 @@ function contasDeTreino(lista){
   return { treinos: lista.length, dias: dias.size };
 }
 
+/* ------------------------------------------------------------
+   O PLACAR DO ANO
+
+   Quantos treinos de cada tipo, mês a mês, no ano inteiro. Serve
+   para bater o olho e ver "esse mês eu fiz 5 de pole e só 2 de flex".
+
+   O tipo do treino é guardado pela cor, então é por ela que a conta
+   é feita. Treino de cor que não existe mais na lista cai em Outro,
+   para nenhum treino sumir da contagem.
+   ------------------------------------------------------------ */
+const MESES_CURTOS = ["jan","fev","mar","abr","mai","jun","jul","ago","set","out","nov","dez"];
+
+function contagemDoAno(ano){
+  const porNome = {};
+  TIPOS_TREINO.forEach(t => {
+    porNome[t.nome] = { nome:t.nome, cor:t.cor, meses:new Array(12).fill(0), total:0 };
+  });
+
+  (estado.dados.treinos || []).forEach(t => {
+    const d = String(t.data || "").slice(0,10);
+    if(Number(d.slice(0,4)) !== ano) return;
+    const m = Number(d.slice(5,7)) - 1;
+    if(m < 0 || m > 11) return;
+    const tipo = TIPOS_TREINO.find(x => x.cor === t.cor);
+    const linha = porNome[tipo ? tipo.nome : "Outro"];
+    if(!linha) return;
+    linha.meses[m]++;
+    linha.total++;
+  });
+
+  return TIPOS_TREINO.map(t => porNome[t.nome]);
+}
+
+/* o quanto a casinha fica pintada, para a vista achar sozinha
+   os meses cheios e os vazios */
+function pesoDaConta(n){
+  if(!n) return "";
+  if(n <= 2) return "peso1";
+  if(n <= 5) return "peso2";
+  if(n <= 9) return "peso3";
+  return "peso4";
+}
+
+function anosComTreino(){
+  const anos = new Set([new Date().getFullYear()]);
+  (estado.dados.treinos || []).forEach(t => {
+    const a = Number(String(t.data || "").slice(0,4));
+    if(a) anos.add(a);
+  });
+  return Array.from(anos).sort();
+}
+
+function placarDeTreino(){
+  const ano = estado.anoTreino;
+  const linhas = contagemDoAno(ano);
+  const agora = new Date();
+  const mesDeHoje = agora.getFullYear() === ano ? agora.getMonth() : -1;
+
+  const totalAno = linhas.reduce((s,l) => s + l.total, 0);
+  const totalMes = linhas.reduce((s,l) => s + (mesDeHoje >= 0 ? l.meses[mesDeHoje] : 0), 0);
+  const porMes = (m) => linhas.reduce((s,l) => s + l.meses[m], 0);
+
+  const anos = anosComTreino();
+  const primeiro = anos[0], ultimo = anos[anos.length - 1];
+
+  return `
+    <section class="cartao">
+      <div class="cartao-topo">
+        <div class="mes-topo">
+          <button class="icone-btn" id="anoTreinoAnterior" aria-label="Ano anterior"
+                  ${ano <= primeiro ? "disabled" : ""}>${ICONE.seta}</button>
+          <span class="mes-nome">Quanto você treinou em ${ano}</span>
+          <button class="icone-btn" id="anoTreinoSeguinte" aria-label="Próximo ano"
+                  style="transform:rotate(180deg)" ${ano >= ultimo ? "disabled" : ""}>${ICONE.seta}</button>
+          <button class="btn-mini" id="esteAnoTreino">Este ano</button>
+        </div>
+        <div class="resumo-placar">
+          <b>${totalAno}</b> no ano${mesDeHoje >= 0 ? ` · <b>${totalMes}</b> neste mês` : ""}
+        </div>
+      </div>
+
+      <div class="cartao-corpo">
+        <p class="dica-rolar">arraste para o lado para ver o ano todo</p>
+        <div class="rolagem">
+          <table class="placar-treino">
+            <thead>
+              <tr>
+                <th class="col-tipo">tipo</th>
+                ${MESES_CURTOS.map((m,i) => `<th class="${i === mesDeHoje ? "mes-de-hoje" : ""}">${m}</th>`).join("")}
+                <th class="col-ano">ano</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${linhas.map(l => `
+                <tr>
+                  <td class="col-tipo"><span class="pilula ${classeDaCor(l.cor)}">${seguro(l.nome)}</span></td>
+                  ${l.meses.map((n,i) => `
+                    <td class="${pesoDaConta(n)} ${i === mesDeHoje ? "mes-de-hoje" : ""}"
+                        title="${seguro(l.nome)} em ${MESES_CURTOS[i]}: ${n}">${n || "·"}</td>`).join("")}
+                  <td class="col-ano">${l.total}</td>
+                </tr>`).join("")}
+            </tbody>
+            <tfoot>
+              <tr>
+                <td class="col-tipo">todos</td>
+                ${MESES_CURTOS.map((m,i) => `<td class="${i === mesDeHoje ? "mes-de-hoje" : ""}">${porMes(i) || "·"}</td>`).join("")}
+                <td class="col-ano">${totalAno}</td>
+              </tr>
+            </tfoot>
+          </table>
+        </div>
+        <p class="dica-fonte" style="margin:10px 0 0">
+          Conta tudo que está anotado no calendário acima. Cada treino anotado vale um, então dois treinos no mesmo dia contam dois.
+        </p>
+      </div>
+    </section>`;
+}
+
+function ligarPlacarTreino(){
+  const anos = anosComTreino();
+  const ir = (n) => { estado.anoTreino = n; desenharTreino(); };
+
+  const atras = pegar("#anoTreinoAnterior");
+  if(atras) atras.addEventListener("click", () => ir(estado.anoTreino - 1));
+  const frente = pegar("#anoTreinoSeguinte");
+  if(frente) frente.addEventListener("click", () => ir(estado.anoTreino + 1));
+  const agora = pegar("#esteAnoTreino");
+  if(agora) agora.addEventListener("click", () => ir(new Date().getFullYear()));
+}
+
 /* a legenda das cores, embaixo da grade */
 function legendaTreino(){
   return `<div class="legenda-agenda">
@@ -3020,6 +3151,7 @@ function ligarBotoesTreino(){
   }));
 
   ligarArrastarTreino();
+  ligarPlacarTreino();
 }
 
 /* ------------------------------------------------------------
@@ -3250,7 +3382,9 @@ function desenharSemanaTreino(){
         </div>
         ${legendaTreino()}
       </div>
-    </section>`;
+    </section>
+
+    ${placarDeTreino()}`;
 
   /* anda a partir de onde a janela está, sem voltar para a segunda */
   const andarTreino = (quantos) => {
@@ -3324,7 +3458,9 @@ function desenharMesTreino(){
         </div>
         ${legendaTreino()}
       </div>
-    </section>`;
+    </section>
+
+    ${placarDeTreino()}`;
 
   pegar("#mesTreinoAnterior").addEventListener("click", () => {
     estado.mesTreino = new Date(ano, mes - 1, 1); desenharTreino();
