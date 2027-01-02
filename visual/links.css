@@ -1,0 +1,98 @@
+/* Visual das páginas de links (a da bio e a do pole). Mesma identidade do portfólio. */
+@font-face{font-family:Playfair;src:url(PlayfairDisplay-SemiBold.ttf);font-weight:600;font-display:swap}
+@font-face{font-family:Playfair;src:url(PlayfairDisplay-SemiBoldItalic.ttf);font-weight:600;font-style:italic;font-display:swap}
+@font-face{font-family:Outfit;src:url(Outfit-Regular.ttf);font-weight:400;font-display:swap}
+@font-face{font-family:Outfit;src:url(Outfit-SemiBold.ttf);font-weight:600;font-display:swap}
+:root{--roxo:#3b1258;--roxo2:#4a1a62;--fucsia:#c2185b;--fucsia2:#8e1246;--creme:#fff8ec;--amarelo:#ffd27a;--tinta:#2b0d33;--suave:#6c4b6d;--linha:#ead8df}
+*{box-sizing:border-box;margin:0}
+body{font:400 17px/1.5 Outfit,sans-serif;color:var(--tinta);background:var(--creme)}
+img{display:block;max-width:100%}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--fucsia);outline-offset:3px;border-radius:12px}
+
+.pagina{display:grid;grid-template-columns:minmax(380px,46%) 1fr;min-height:100vh}
+
+/* lado roxo: nome e foto */
+.capa{position:sticky;top:0;height:100vh;height:100dvh;overflow:hidden;color:#fff;display:flex;flex-direction:column;justify-content:space-between;
+  background:linear-gradient(165deg,var(--roxo) 0%,var(--roxo2) 32%,var(--fucsia2) 78%,var(--fucsia) 100%)}
+.nome{position:relative;z-index:2;padding:clamp(28px,4.4vw,64px) clamp(24px,4.4vw,64px) 0}
+h1{font:600 clamp(46px,5.4vw,78px)/1 Playfair,serif;letter-spacing:-.015em}
+h1 i{color:var(--amarelo)}
+.arroba{margin-top:14px;font-size:19px;color:#fbeaf3}
+.redes{display:flex;gap:12px;margin-top:20px;padding:0;list-style:none}
+.redes a{width:46px;height:46px;border-radius:50%;border:1.5px solid #ffffff73;display:grid;place-items:center;transition:background .2s,color .2s}
+.redes a:hover{background:var(--amarelo);border-color:var(--amarelo);color:var(--roxo)}
+.redes svg{width:21px;height:21px}
+.retrato{position:relative;z-index:1;align-self:center;height:min(62vh,660px);width:auto;max-width:none;filter:drop-shadow(-22px 14px 24px #16021f99)}
+/* quando a foto ocupa o lado inteiro (página do pole) */
+.capa.cheia{justify-content:flex-end}
+.capa.cheia .retrato{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 40%;filter:none}
+.capa.cheia::after{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(180deg,transparent 45%,#3b1258c7 78%,#3b1258 100%)}
+.capa.cheia .nome{padding-bottom:clamp(28px,4.4vw,56px);padding-top:0}
+
+/* lado claro: os botões */
+.folha{width:100%;max-width:640px;margin:auto;padding:clamp(32px,5vw,72px) clamp(20px,4vw,48px)}
+.rotulo{display:block;font:600 27px/1.2 Playfair,serif;margin:0 0 16px}
+#listas:not(:empty)+.rotulo{margin-top:34px}
+.botao-grande{display:flex;align-items:center;gap:16px;width:100%;padding:16px 18px;margin-bottom:12px;border-radius:18px;background:#fff;border:1px solid var(--linha);text-decoration:none;color:var(--tinta);transition:border-color .2s,background .2s}
+.botao-grande:hover{border-color:var(--fucsia)}
+.botao-grande b{display:block;font-weight:600;font-size:18px;line-height:1.3}
+.botao-grande small{display:block;font-size:15px;line-height:1.35;color:var(--suave);margin-top:2px}
+.botao-grande.destaque{background:var(--roxo);border-color:var(--roxo);color:#fff}
+.botao-grande.destaque:hover{background:var(--fucsia2);border-color:var(--fucsia2)}
+.botao-grande.destaque small{color:#eadcf3}
+.selo-botao{flex:none;width:48px;height:48px;border-radius:14px;background:#f6e6ee;color:var(--fucsia2);display:grid;place-items:center;font-weight:600;font-size:16px}
+.selo-botao svg{width:22px;height:22px}
+.destaque .selo-botao{background:var(--amarelo);color:var(--roxo)}
+.selo-botao.com-logo{background:#fff;border:1px solid var(--linha);overflow:hidden}
+.selo-botao.com-logo img{width:100%;height:100%;object-fit:cover}
+.seta-botao,.seta-gaveta{flex:none;margin-left:auto;color:var(--fucsia2)}
+.cupom-codigo{flex:none;margin-left:auto;display:flex;align-items:center;gap:7px;padding:8px 13px;border-radius:99px;background:var(--amarelo);color:var(--roxo);font-weight:600;font-size:15px;white-space:nowrap}
+.cupom-codigo svg{width:15px;height:15px}
+#listas .miolo-gaveta b{text-transform:uppercase;font-size:16px;letter-spacing:.02em}
+
+.gaveta{margin-bottom:12px}
+.gaveta-topo{list-style:none;cursor:pointer;border-radius:18px}
+.gaveta-topo::-webkit-details-marker{display:none}
+.gaveta-topo .botao-grande{margin-bottom:0}
+.gaveta[open]>.gaveta-topo .botao-grande{margin-bottom:12px;border-color:var(--fucsia)}
+.seta-gaveta{transition:transform .2s}
+.gaveta[open]>.gaveta-topo .seta-gaveta{transform:rotate(180deg)}
+.miolo-gaveta{padding-left:18px;border-left:2px solid var(--amarelo);margin:0 0 18px 6px}
+
+.cartao-form{padding:24px 22px;border-radius:18px;background:#fff;border:1px solid var(--linha)}
+.campo{margin-bottom:16px}
+.campo label{display:block;font-weight:600;font-size:16px;margin-bottom:6px}
+.obrig{color:var(--fucsia)}
+.opcional{font-weight:400;color:var(--suave)}
+.campo input,.campo textarea{width:100%;padding:12px 14px;border:1.5px solid #cdb3c6;border-radius:12px;background:#fff;font:400 17px Outfit,sans-serif;color:var(--tinta)}
+.campo input::placeholder,.campo textarea::placeholder{color:#8a6d88}
+.campo textarea{min-height:110px;resize:vertical;display:block}
+.campo input:focus,.campo textarea:focus{outline:3px solid #b48cf0;outline-offset:0;border-color:var(--roxo)}
+.enviar{border:0;border-radius:99px;padding:15px 28px;background:var(--roxo);color:#fff;font:600 17px Outfit,sans-serif;cursor:pointer;transition:background .2s}
+.enviar:hover{background:var(--fucsia2)}
+.aviso{display:none;margin-top:16px;font-weight:600}
+.aviso.aparecer{display:block}
+.rodape-links{margin-top:34px;font-size:15px;color:var(--suave)}
+
+@media(max-width:860px){
+  .pagina{display:block}
+  .capa{position:relative;height:auto;padding-bottom:26px}
+  .nome{padding:30px 22px 0;text-align:center}
+  h1{font-size:50px}
+  .arroba{margin-top:10px;font-size:18px}
+  .redes{justify-content:center;margin-top:14px}
+  .retrato{height:250px;margin:14px 0 -26px}
+  .capa.cheia{height:min(118vw,520px);padding-bottom:0}
+  .capa.cheia .nome{padding-bottom:50px}
+  .capa.cheia .retrato{margin:0}
+  .miolo-gaveta .botao-grande{gap:10px;padding:12px}
+  .miolo-gaveta .selo-botao{width:42px;height:42px}
+  #listas .miolo-gaveta b{font-size:15px;letter-spacing:0}
+  .miolo-gaveta small{font-size:14px}
+  .cupom-codigo{padding:7px 10px;font-size:13px;gap:5px}
+  .folha{position:relative;z-index:3;margin-top:-26px;max-width:none;background:var(--creme);border-radius:26px 26px 0 0;padding:28px 18px 40px}
+  .botao-grande{gap:13px;padding:14px}
+  .miolo-gaveta{padding-left:12px;margin-left:2px}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
