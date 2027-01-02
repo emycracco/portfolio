@@ -3,238 +3,28 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Emellyn Cracco | Links</title>
+<title>Emy Cracco | Links</title>
 <!-- o iconezinho da abinha do navegador -->
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="/favicon.ico" sizes="32x32">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <meta name="description" content="Criadora de conteúdo UGC em Curitiba. Cupons, vitrines e contato para marcas.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Jost:wght@300;400;500;600&display=swap" rel="stylesheet">
-<style>
-/* =========================================================
-   PÁGINA DE LINKS
-   É esta que vai na bio do Instagram e do TikTok, no lugar
-   do Linktree. Mesmo visual do portfólio.
-
-   Os cupons, as vitrines e os produtos NÃO estão escritos
-   aqui dentro: eles vêm da aba Cupons do seu painel.
-   Você cadastra lá, aparece aqui sozinho.
-   ========================================================= */
-:root{
-  --fundo:#f8ecf6;
-  --branco:#ffffff;
-  --magenta:#e3157f;
-  --magenta-claro:#ff8ac4;
-  --roxo:#6a1b9a;
-  --turquesa:#0fa9a0;
-  --lima:#a7d41f;
-  --tinta:#2c0620;
-  --tinta-suave:#6b4260;
-
-  --titulo:"Fredoka","Segoe UI",sans-serif;
-  --corpo:"Jost","Segoe UI",sans-serif;
-  --borda:3px solid var(--tinta);
-  --borda-p:2px solid var(--tinta);
-  --sombra:5px 5px 0 var(--tinta);
-  --raio:20px;
-  --raio-p:14px;
-
-  --seta:url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="26" height="26" viewBox="0 0 26 26"><path d="M4 2 L4 20 L8.6 15.7 L11.5 22 L14.8 20.5 L11.9 14.4 L18.2 14.4 Z" fill="%23e3157f" stroke="white" stroke-width="1.3" stroke-linejoin="round"/></svg>') 4 2, auto;
-  --toque:url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="24" height="28" viewBox="0 0 24 28"><path d="M9 2.2c0-1.2 1-2.2 2.2-2.2s2.2 1 2.2 2.2V12h.6c.2-.9 1-1.6 2-1.6s1.8.6 2 1.5c.35-.32.8-.5 1.3-.5 1.1 0 2 .9 2 2v.6c.55.35.9.95.9 1.6v3.5c0 4.2-3.4 7.6-7.6 7.6h-1.6c-2.3 0-4.4-1-5.8-2.8L2.6 18.6c-.7-.9-.5-2.2.4-2.8.8-.6 1.9-.5 2.6.2L9 19V2.2Z" fill="%23e3157f" stroke="white" stroke-width="1.1" stroke-linejoin="round"/></svg>') 11 1, pointer;
-}
-*{box-sizing:border-box;}
-body{
-  margin:0; font-family:var(--corpo); font-weight:300; line-height:1.6;
-  color:var(--tinta);
-  background:
-    radial-gradient(700px 420px at 10% -8%, #ffe3f3 0%, rgba(255,227,243,0) 60%),
-    radial-gradient(620px 420px at 100% 6%, #f0e6ff 0%, rgba(240,230,255,0) 55%),
-    var(--fundo);
-  min-height:100vh;
-}
-html,body{cursor:var(--seta);}
-a,button{cursor:var(--toque); font-family:inherit;}
-img{max-width:100%; display:block;}
-:focus-visible{outline:3px solid var(--roxo); outline-offset:3px; border-radius:10px;}
-h1,h2{font-family:var(--titulo); font-weight:600; margin:0; line-height:1.15;}
-
-.folha{width:100%; max-width:520px; margin:0 auto; padding:34px 20px 48px;}
-
-/* ---------- topo ---------- */
-.topo-links{text-align:center; margin-bottom:26px;}
-
-/* A foto é um retângulo em pé, com moldura grossa e um bloco
-   verde atrás, no mesmo estilo de adesivo do portfólio.
-   Para trocar a foto basta substituir o arquivo foto-sobre.jpg. */
-.retrato{
-  width:208px; height:208px; margin:0 auto 20px; border-radius:50%;
-  overflow:hidden; border:5px solid var(--roxo);
-  background:linear-gradient(150deg, var(--magenta-claro), var(--roxo));
-}
-.retrato img{width:100%; height:100%; object-fit:cover; object-position:50% 50%;}
-.topo-links h1{font-size:2.1rem;}
-.topo-links h1 span{color:var(--magenta);}
-.arroba{margin:5px 0 0; font-family:var(--titulo); font-weight:500; font-size:.92rem; color:var(--roxo);}
-/* o que você faz e onde, já que saiu da bio do Instagram */
-.oficio{
-  margin:7px 0 0; font-size:.78rem; letter-spacing:.1em; text-transform:uppercase;
-  color:var(--tinta-suave);
-}
-
-/* ---------- ícones sociais ---------- */
-.redes{display:flex; gap:10px; justify-content:center; margin:20px 0 0; padding:0; list-style:none;}
-.redes a{
-  width:48px; height:48px; border-radius:50%; background:var(--branco);
-  border:var(--borda-p); box-shadow:3px 3px 0 var(--tinta);
-  display:flex; align-items:center; justify-content:center; color:var(--tinta);
-  transition:transform .18s ease, box-shadow .18s ease, background .18s ease;
-}
-.redes a:hover{transform:translate(-2px,-2px); box-shadow:5px 5px 0 var(--tinta); background:var(--lima);}
-.redes svg{width:21px; height:21px;}
-
-/* ---------- blocos ---------- */
-.rotulo{
-  display:block; text-align:center; margin:34px 0 14px;
-  font-family:var(--corpo); font-weight:600; font-size:.7rem;
-  letter-spacing:.26em; text-transform:uppercase; color:var(--roxo);
-}
-.botao-grande{
-  display:flex; align-items:center; gap:14px; width:100%; text-align:left;
-  padding:16px 20px; margin-bottom:12px; border-radius:var(--raio);
-  background:var(--branco); border:var(--borda); box-shadow:var(--sombra);
-  text-decoration:none; color:var(--tinta);
-  transition:transform .18s ease, box-shadow .18s ease;
-}
-.botao-grande:hover{transform:translate(-3px,-3px); box-shadow:8px 8px 0 var(--tinta);}
-.botao-grande:active{transform:translate(2px,2px); box-shadow:1px 1px 0 var(--tinta);}
-.botao-grande.destaque{background:var(--magenta); color:#fff;}
-.botao-grande b{display:block; font-family:var(--titulo); font-weight:600; font-size:1rem;}
-/* nome da marca sempre em caixa alta, mesma fonte de antes */
-#listas .botao-grande b{text-transform:uppercase;}
-.botao-grande small{display:block; font-size:.8rem; opacity:.78; margin-top:1px;}
-.selo-botao{
-  flex:none; width:44px; height:44px; border-radius:12px;
-  background:var(--lima); border:var(--borda-p); color:var(--tinta);
-  display:flex; align-items:center; justify-content:center;
-  font-family:var(--titulo); font-weight:700; font-size:.92rem; text-transform:uppercase;
-}
-/* o quadradinho do botão rosa fica verde, lembrando o WhatsApp */
-.botao-grande.destaque .selo-botao{background:var(--lima); color:var(--tinta);}
-
-/* Quando a marca tem logo, a logo PREENCHE o quadradinho, sem
-   sobrar moldura em volta. O overflow corta os cantos no mesmo
-   arredondado da borda. */
-.selo-botao.com-logo{background:var(--branco); padding:0; overflow:hidden;}
-.selo-botao.com-logo img{width:100%; height:100%; object-fit:cover; display:block;}
-.seta-botao{margin-left:auto; flex:none; opacity:.55;}
-
-/* o código do cupom, com o botão de copiar */
-.cupom-codigo{
-  flex:none; margin-left:auto; display:flex; align-items:center; gap:7px;
-  padding:6px 12px; border-radius:999px;
-  background:var(--lima); border:var(--borda-p);
-  font-family:var(--titulo); font-weight:700; font-size:.78rem; color:var(--tinta);
-  white-space:nowrap;
-}
-.cupom-codigo svg{width:13px; height:13px;}
-
-/* ---------- formulário ---------- */
-.cartao-form{
-  padding:22px 20px; border-radius:var(--raio);
-  background:var(--branco); border:var(--borda); box-shadow:var(--sombra);
-}
-/* ---------- a gavetinha do formulário ---------- */
-.gaveta{margin-bottom:12px;}
-/* o summary continua com o display que o navegador dá, senão o
-   Chrome para de fechar a gaveta. O visual de botão fica no span
-   de dentro. */
-.gaveta-topo{list-style:none; cursor:var(--toque);}
-.gaveta-topo::-webkit-details-marker{display:none;}
-.gaveta-topo::marker{content:"";}
-.gaveta-topo .botao-grande{margin-bottom:0;}
-.seta-gaveta{
-  margin-left:auto; flex:none; opacity:.55;
-  transition:transform .22s ease;
-}
-.gaveta[open] .gaveta-topo .botao-grande{margin-bottom:12px;}
-.gaveta[open] .seta-gaveta{transform:rotate(180deg);}
-.gaveta .cartao-form, .gaveta .miolo-gaveta{animation:abrirGaveta .22s ease;}
-@keyframes abrirGaveta{
-  from{opacity:0; transform:translateY(-6px);}
-  to{opacity:1; transform:none;}
-}
-/* as gavetinhas dos grupos de botões: Meus cupons, Onde eu treino...
-   O título delas não vai em caixa alta, só os nomes das marcas. */
-#listas .gaveta-topo .botao-grande b{text-transform:none;}
-.gaveta-grupo{margin-bottom:12px;}
-/* só o quadradinho do TÍTULO da gavetinha, não os das marcas de
-   dentro dela, senão ele pinta por cima da logo */
-.gaveta-grupo > .gaveta-topo .selo-botao{background:var(--lima);}
-.gaveta-grupo > .gaveta-topo .selo-botao svg{width:21px; height:21px;}
-.campo{margin-bottom:14px;}
-.campo label{display:block; font-size:.68rem; letter-spacing:.14em; text-transform:uppercase; color:var(--roxo); margin-bottom:6px;}
-/* o asterisco mostra o que é obrigatório, o resto é bem-vindo mas pode ficar em branco */
-.obrig{color:var(--magenta); margin-left:3px; font-weight:600;}
-.opcional{text-transform:none; letter-spacing:0; color:var(--tinta-suave); font-size:1.02em;}
-.campo input, .campo textarea{
-  width:100%; padding:12px 14px; border-radius:var(--raio-p);
-  border:var(--borda-p); background:#fffdfe;
-  font-family:inherit; font-size:.95rem; color:var(--tinta);
-}
-.campo input:focus, .campo textarea:focus{border-color:var(--magenta); outline:none;}
-.campo textarea{min-height:92px; resize:vertical;}
-.enviar{
-  width:100%; padding:14px; border-radius:999px; color:#fff; background:var(--magenta);
-  border:var(--borda); box-shadow:4px 4px 0 var(--tinta);
-  font-family:var(--titulo); font-weight:600; font-size:.88rem;
-  transition:transform .18s ease, box-shadow .18s ease;
-}
-.enviar:hover{transform:translate(-2px,-2px); box-shadow:6px 6px 0 var(--tinta);}
-.enviar:active{transform:translate(2px,2px); box-shadow:0 0 0 var(--tinta);}
-.aviso{
-  display:none; margin-top:14px; padding:12px 15px; border-radius:var(--raio-p);
-  background:var(--lima); border:var(--borda-p); color:var(--tinta); font-size:.9rem;
-}
-.aviso.aparecer{display:block;}
-
-/* ---------- rodapé ---------- */
-.rodape-links{margin-top:40px; text-align:center; font-size:.76rem; color:var(--tinta-suave);}
-
-@media (prefers-reduced-motion:reduce){
-  *{transition:none !important; animation:none !important;}
-}
-</style>
+<link rel="stylesheet" href="/visual/links.css">
 </head>
 <body>
 
-<main class="folha">
-
-  <div class="topo-links">
-    <!-- FOTO: para trocar, substitua o arquivo foto-sobre.jpg -->
-    <div class="retrato"><img src="/foto-sobre.jpg" alt="Emellyn Cracco" width="910" height="910"></div>
-    <h1>Emellyn <span>Cracco</span></h1>
-    <p class="arroba">@emellyn.cracco</p>
-    <p class="oficio">Curitiba, Paraná</p>
-
+<div class="pagina">
+<div class="capa">
+  <div class="nome"><h1>Emy <i>Cracco</i></h1><p class="arroba">@emellyn.cracco · Curitiba, Paraná</p>
     <ul class="redes">
-      <!-- O Instagram saiu daqui a pedido. Para trazer de volta um dia,
-           basta descomentar este bloco.
-      <li><a href="https://instagram.com/emycracco" target="_blank" rel="noopener" data-clique="Instagram" aria-label="Instagram">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg></a></li>
-      -->
-      <!-- O TikTok saiu daqui a pedido. Para trazer de volta um dia,
-           basta descomentar este bloco.
-      <li><a href="https://www.tiktok.com/@emycracco" target="_blank" rel="noopener" data-clique="TikTok" aria-label="TikTok">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M14 3v12.2a3.8 3.8 0 1 1-3.3-3.77"/><path d="M14 3c.4 2.6 2.2 4.3 5 4.5"/></svg></a></li>
-      -->
       <li><a href="https://wa.me/5541987260906" target="_blank" rel="noopener" data-clique="WhatsApp icone" aria-label="WhatsApp">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 0 1-11.9 7L4 20l1.1-4A8 8 0 1 1 20 12Z"/></svg></a></li>
       <li><a href="mailto:emycracco@gmail.com" data-clique="E-mail icone" aria-label="E-mail">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3.5 6.5 12 13l8.5-6.5"/></svg></a></li>
-    </ul>
-  </div>
+    </ul></div>
+  <img class="retrato" src="/visual/retrato.webp" alt="Emy Cracco sorrindo, de camiseta azul-marinho">
+</div>
+<main class="folha">
 
   <!-- ---------- parcerias ---------- -->
   <span class="rotulo">Parcerias</span>
@@ -243,7 +33,7 @@ h1,h2{font-family:var(--titulo); font-weight:600; margin:0; line-height:1.15;}
      href="https://wa.me/5541987260906?text=Oi%20Emellyn!%20Vim%20pelo%20seu%20perfil%20e%20quero%20ver%20o%20seu%20portf%C3%B3lio."
      target="_blank" rel="noopener" data-clique="Solicitar portfolio">
     <span class="selo-botao" aria-hidden="true">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="width:20px;height:20px"><path d="M20 12a8 8 0 0 1-11.9 7L4 20l1.1-4A8 8 0 1 1 20 12Z"/></svg>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 0 1-11.9 7L4 20l1.1-4A8 8 0 1 1 20 12Z"/></svg>
     </span>
     <span>
       <b>Solicitar portfólio</b>
@@ -257,7 +47,7 @@ h1,h2{font-family:var(--titulo); font-weight:600; margin:0; line-height:1.15;}
     <summary class="gaveta-topo">
       <span class="botao-grande">
         <span class="selo-botao" aria-hidden="true">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" style="width:20px;height:20px"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3.5 6.5 12 13l8.5-6.5"/></svg>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3.5 6.5 12 13l8.5-6.5"/></svg>
         </span>
         <span>
           <b>Prefere escrever?</b>
@@ -299,10 +89,11 @@ h1,h2{font-family:var(--titulo); font-weight:600; margin:0; line-height:1.15;}
   <div id="listas"></div>
 
   <p class="rodape-links">
-    Emellyn Cracco &nbsp;·&nbsp; Curitiba &nbsp;·&nbsp; <span id="ano"></span>
+    Emy Cracco &nbsp;·&nbsp; Curitiba &nbsp;·&nbsp; <span id="ano"></span>
   </p>
 
 </main>
+</div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="/js/banco.js"></script>
