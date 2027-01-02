@@ -216,6 +216,15 @@ button{font-family:inherit; font-size:inherit; color:inherit;}
   scrollbar-width:thin; scrollbar-color:var(--rosa-dourado) var(--rosa-claro);
   padding-bottom:4px;
 }
+/* a barra de cima é um espelho da de baixo: aparece sozinha em toda
+   tabela que não cabe na tela, e acompanha quem desce a página */
+.rolagem-topo{
+  overflow-x:auto; overflow-y:hidden; position:sticky; top:0; z-index:1;
+  background:var(--branco); padding:5px 0 3px;
+  scrollbar-width:auto; scrollbar-color:var(--magenta) var(--rosa-claro);
+}
+.rolagem-topo[hidden]{display:none;}
+.rolagem-topo i{display:block; height:1px;}
 .rolagem::-webkit-scrollbar{height:9px;}
 .rolagem::-webkit-scrollbar-track{background:var(--rosa-claro); border-radius:999px;}
 .rolagem::-webkit-scrollbar-thumb{background:var(--rosa-dourado); border-radius:999px;}
@@ -1204,5 +1213,36 @@ tr.chegou-agora td:first-child{box-shadow:inset 4px 0 0 var(--lima);}
 <script src="../js/banco.js?v=2026-12-15"></script>
 <script src="../js/biblioteca.js?v=2026-12-15"></script>
 <script src="../js/admin.js?v=2026-12-15"></script>
+<script>
+/* BARRA DE ROLAGEM EM CIMA DAS TABELAS */
+(() => {
+  const area = document.querySelector("#area");
+  const medida = new ResizeObserver(lista => lista.forEach(x => {
+    const caixa = x.target.closest(".rolagem");
+    if(caixa && caixa.barraDeCima) ajustar(caixa);
+  }));
+  function ajustar(caixa){
+    const barra = caixa.barraDeCima;
+    barra.hidden = caixa.scrollWidth <= caixa.clientWidth + 1;
+    barra.firstChild.style.width = caixa.scrollWidth + "px";
+    barra.scrollLeft = caixa.scrollLeft;
+  }
+  function montar(){
+    area.querySelectorAll(".rolagem").forEach(caixa => {
+      if(caixa.barraDeCima || !caixa.querySelector("table")) return;
+      const barra = document.createElement("div");
+      barra.className = "rolagem-topo"; barra.setAttribute("aria-hidden", "true");
+      barra.appendChild(document.createElement("i"));
+      caixa.barraDeCima = barra; caixa.before(barra);
+      barra.addEventListener("scroll", () => { if(caixa.scrollLeft !== barra.scrollLeft) caixa.scrollLeft = barra.scrollLeft; });
+      caixa.addEventListener("scroll", () => { if(barra.scrollLeft !== caixa.scrollLeft) barra.scrollLeft = caixa.scrollLeft; });
+      medida.observe(caixa); medida.observe(caixa.querySelector("table"));
+      ajustar(caixa);
+    });
+  }
+  new MutationObserver(montar).observe(area, { childList:true, subtree:true });
+  montar();
+})();
+</script>
 </body>
 </html>
